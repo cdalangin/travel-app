@@ -1,7 +1,46 @@
 type Query {
-  me: User!
+  user: User!
+  myTrips: [Trip!]!
 }
 
 type User {
   id: ID!
+}
+
+enum TripType {
+  FRIENDS
+  FAMILY
+  SOLO
+  WORK
+  COUPLE
+  OTHER
+}
+
+enum CategoryType {
+  FOOD
+  ACTIVITY
+  TRANSPORT
+  LODGING
+  OTHER
+}
+
+# Dates/times are ISO-8601 strings
+type Trip {
+  id: ID!
+  title: String
+  type: TripType
+  startDate: String
+  endDate: String
+  budget: Float
+  items: [TripItem!]!
+}
+
+type TripItem {
+  id: ID!
+  title: String
+  category: CategoryType
+  startTime: String
+  locationText: String
+  dayDate: String
+  position: Int!
 }

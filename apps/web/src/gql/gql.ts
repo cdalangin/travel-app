@@ -14,10 +14,10 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  query Me {\n    me {\n      id\n    }\n  }\n": typeof types.MeDocument,
+    "\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n": typeof types.MyTripsDocument,
 };
 const documents: Documents = {
-    "\n  query Me {\n    me {\n      id\n    }\n  }\n": types.MeDocument,
+    "\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n": types.MyTripsDocument,
 };
 
 /**
@@ -37,7 +37,7 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Me {\n    me {\n      id\n    }\n  }\n"): (typeof documents)["\n  query Me {\n    me {\n      id\n    }\n  }\n"];
+export function graphql(source: "\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n"): (typeof documents)["\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

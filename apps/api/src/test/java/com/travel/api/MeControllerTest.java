@@ -1,4 +1,4 @@
-package com.example.travel.api;
+package com.travel.api;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -22,7 +22,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
     "spring.security.oauth2.resourceserver.jwt.issuer-uri=https://example.com/test-issuer")
 @AutoConfigureMockMvc
 @Testcontainers
-class MeControllerTest {
+class UserControllerTest {
 
     @Container
     @ServiceConnection
@@ -34,13 +34,13 @@ class MeControllerTest {
     @Autowired
     MockMvc mockMvc;
 
-    private static final String ME_QUERY = "{\"query\":\"{ me { id } }\"}";
+    private static final String USER_QUERY = "{\"query\":\"{ user { id } }\"}";
 
     @Test
     void rejectsUnauthenticatedRequests() throws Exception {
         mockMvc.perform(post("/graphql")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(ME_QUERY))
+                .content(USER_QUERY))
             .andExpect(status().isUnauthorized());
     }
 
@@ -49,8 +49,8 @@ class MeControllerTest {
         mockMvc.perform(post("/graphql")
                 .with(jwt().jwt(j -> j.subject("user123")))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(ME_QUERY))
+                .content(USER_QUERY))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.me.id").value("user123"));
+            .andExpect(jsonPath("$.data.user.id").value("user123"));
     }
 }
