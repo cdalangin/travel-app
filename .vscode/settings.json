@@ -12,5 +12,11 @@
             "database": "travel-app",
             "username": "user123"
         }
+    ],
+    "eslint.workingDirectories": [
+        {
+            "directory": "apps/web",
+            "!cwd": true
+        }
     ]
 }

@@ -1,5 +1,6 @@
 import { useQuery } from '@apollo/client/react'
 import { graphql } from '../gql'
+import NewTrip from '../components/NewTrip'
 
 const MY_TRIPS_QUERY = graphql(`
   query MyTrips {
@@ -19,12 +20,18 @@ export default function Home() {
   if (loading) return <p>Loading…</p>
   if (error) return <p>Error: {error.message}</p>
   return (
-    <ul>
-      {data?.myTrips.map((trip) => (
-        <li key={trip.id}>
-          {trip.title} ({trip.type}, {trip.startDate}) – {trip.items.length} items
-        </li>
-      ))}
-    </ul>
+    <>
+        <div>
+            <NewTrip />
+        </div>
+        <ul>
+            {data?.myTrips.map((trip) => (
+                <li key={trip.id}>
+                    {trip.title} ({trip.type}, {trip.startDate}) – {trip.items.length} items
+                </li>
+            ))}
+        </ul>
+    </>
+    
   )
 }
