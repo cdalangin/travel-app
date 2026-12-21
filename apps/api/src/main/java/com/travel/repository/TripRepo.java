@@ -15,5 +15,6 @@ public interface TripRepo extends JpaRepository<Trip, UUID> {
     @EntityGraph(attributePaths = "items") // So items would be included in same query
     List<Trip> findWithItemsByOwnerId(String ownerId);
 
+    @EntityGraph(attributePaths = "items")
     Optional<Trip> findByIdAndOwnerId(UUID id, String ownerId);
 }

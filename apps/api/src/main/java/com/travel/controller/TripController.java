@@ -1,6 +1,7 @@
 package com.travel.controller;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -23,6 +24,11 @@ public class TripController {
     @QueryMapping
     public List<Trip> myTrips(@AuthenticationPrincipal Jwt jwt) {
         return tripService.getTripsWithItemsByOwnerId(jwt.getSubject());
+    }
+
+    @QueryMapping
+    public Trip trip(@Argument UUID id, @AuthenticationPrincipal Jwt jwt) {
+        return tripService.getTripForOwner(id, jwt.getSubject()).orElse(null);
     }
 
     @MutationMapping

@@ -1,0 +1,15 @@
+import { graphql } from '../gql'
+
+// Shared by the trip list and the trip page so the Apollo cache can serve
+// trip(id) from the entities already stored by myTrips.
+export const TRIP_FIELDS = graphql(`
+  fragment TripFields on Trip {
+    id
+    title
+    type
+    startDate
+    endDate
+    budget
+    items { id title category dayDate position }
+  }
+`)

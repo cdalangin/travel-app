@@ -8,4 +8,4 @@ export * from './label'
 export * from './popover'
 export * from './textarea'
 export * from './separator'
-
+export * from './card'

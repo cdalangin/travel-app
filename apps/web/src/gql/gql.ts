@@ -14,12 +14,16 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { id title }\n  }  \n": typeof types.CreateTripDocument,
-    "\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n": typeof types.MyTripsDocument,
+    "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { ...TripFields }\n  }  \n": typeof types.CreateTripDocument,
+    "\n  fragment TripFields on Trip {\n    id\n    title\n    type\n    startDate\n    endDate\n    budget\n    items { id title category dayDate position }\n  }\n": typeof types.TripFieldsFragmentDoc,
+    "\n  query MyTrips {\n    myTrips { ...TripFields }\n  }\n": typeof types.MyTripsDocument,
+    "\n  query Trip($id: ID!) {\n    trip(id: $id) { ...TripFields }\n  }\n": typeof types.TripDocument,
 };
 const documents: Documents = {
-    "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { id title }\n  }  \n": types.CreateTripDocument,
-    "\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n": types.MyTripsDocument,
+    "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { ...TripFields }\n  }  \n": types.CreateTripDocument,
+    "\n  fragment TripFields on Trip {\n    id\n    title\n    type\n    startDate\n    endDate\n    budget\n    items { id title category dayDate position }\n  }\n": types.TripFieldsFragmentDoc,
+    "\n  query MyTrips {\n    myTrips { ...TripFields }\n  }\n": types.MyTripsDocument,
+    "\n  query Trip($id: ID!) {\n    trip(id: $id) { ...TripFields }\n  }\n": types.TripDocument,
 };
 
 /**
@@ -39,11 +43,19 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { id title }\n  }  \n"): (typeof documents)["\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { id title }\n  }  \n"];
+export function graphql(source: "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { ...TripFields }\n  }  \n"): (typeof documents)["\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { ...TripFields }\n  }  \n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n"): (typeof documents)["\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n"];
+export function graphql(source: "\n  fragment TripFields on Trip {\n    id\n    title\n    type\n    startDate\n    endDate\n    budget\n    items { id title category dayDate position }\n  }\n"): (typeof documents)["\n  fragment TripFields on Trip {\n    id\n    title\n    type\n    startDate\n    endDate\n    budget\n    items { id title category dayDate position }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MyTrips {\n    myTrips { ...TripFields }\n  }\n"): (typeof documents)["\n  query MyTrips {\n    myTrips { ...TripFields }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Trip($id: ID!) {\n    trip(id: $id) { ...TripFields }\n  }\n"): (typeof documents)["\n  query Trip($id: ID!) {\n    trip(id: $id) { ...TripFields }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

@@ -4,11 +4,12 @@ import { useMutation } from '@apollo/client/react'
 
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList, Input, Button, Field, FieldGroup, FieldLabel, FieldError, Calendar, Popover, PopoverContent, PopoverTrigger } from "@/components/ui"
 import { graphql } from '../gql'
+import '../lib/tripFragments'
 import type { TripType } from '../gql/graphql';
  
 const CREATE_TRIP = graphql(`
   mutation CreateTrip($input: CreateTripInput!) {
-    createTrip(input: $input) { id title }
+    createTrip(input: $input) { ...TripFields }
   }  
 `)
 const tripTypes = ["FRIENDS", "FAMILY", "SOLO", "WORK", "COUPLE", "OTHER"]
@@ -153,7 +154,7 @@ const NewTrip = () => {
   )
 }
 
-type NewTripValues = {
+interface NewTripValues {
   title: string;
   type: TripType | null;
   startDate: Date | undefined;

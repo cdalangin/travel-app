@@ -3,6 +3,8 @@ package com.travel.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,11 @@ public class TripService {
     @Transactional(readOnly = true)
     public List<Trip> getTripsWithItemsByOwnerId(String ownerId) {
         return tripRepo.findWithItemsByOwnerId(ownerId);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Trip> getTripForOwner(UUID id, String ownerId) {
+        return tripRepo.findByIdAndOwnerId(id, ownerId);
     }
 
     @Transactional
