@@ -7,6 +7,18 @@ type User {
   id: ID!
 }
 
+type Mutation {
+  createTrip(input: CreateTripInput!): Trip!
+}
+
+input CreateTripInput {
+  title: String!
+  type: TripType!
+  startDate: String!   # yyyy-MM-dd
+  endDate: String!
+  budget: Float
+}
+
 enum TripType {
   FRIENDS
   FAMILY

@@ -1,42 +1,77 @@
 import { useState } from "react"
-import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList, Input, Button, Field, FieldGroup, FieldLabel, Calendar, Popover, PopoverContent, PopoverTrigger } from "@/components/ui"
 import { format } from "date-fns"
+import { useMutation } from '@apollo/client/react'
+
+import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList, Input, Button, Field, FieldGroup, FieldLabel, FieldError, Calendar, Popover, PopoverContent, PopoverTrigger } from "@/components/ui"
+import { graphql } from '../gql'
 import type { TripType } from '../gql/graphql';
  
+const CREATE_TRIP = graphql(`
+  mutation CreateTrip($input: CreateTripInput!) {
+    createTrip(input: $input) { id title }
+  }  
+`)
 const tripTypes = ["FRIENDS", "FAMILY", "SOLO", "WORK", "COUPLE", "OTHER"]
+const initialTripValues = { title: "", type: null, startDate: undefined, endDate: undefined, budget: "" }
 
-type NewTripValues = {
-  title: string;
-  type: TripType | undefined;
-  startDate: Date | undefined;
-  endDate: Date | undefined;
-  budget?: string;
+const validateInput = (input: NewTripValues): Errors => {
+  const e: Errors = {}
+
+  if (!input.title.trim()) e.title = "Trip name is required"
+  if (!input.type) e.type = "Pick a trip type"
+  if (!input.startDate) e.startDate = "Start date is required"
+  if (!input.endDate) e.endDate = "End date is required"
+  if (input.startDate && input.endDate && input.endDate < input.startDate)
+    e.endDate = "End date can't be before start date"
+  if (input.budget && Number(input.budget) < 0) e.budget = "Budget can't be negative"
+  
+  return e
 }
 
-const initial = { title: "", type: undefined, startDate: undefined, endDate: undefined, budget: "" }
- 
-export default function NewTrip() {
-  const [values, setValues] = useState<NewTripValues>(initial)
+const NewTrip = () => {
+  const [values, setValues] = useState<NewTripValues>(initialTripValues)
+  const [errors, setErrors] = useState<Errors>({})
+  const [createTrip, { loading, error }] = useMutation(CREATE_TRIP, {
+    refetchQueries: ["MyTrips"]
+  })
   
   const set = <K extends keyof NewTripValues>(k: K, v: NewTripValues[K]) => {
     setValues(prev => ({ ...prev, [k]: v }))
   }
     
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    console.log(values)
+    const errs = validateInput(values)
+    setErrors(errs)
+
+    if (Object.keys(errs).length) return
+
+    await createTrip({
+      variables: {
+        input: {
+          title: values.title.trim(),
+          type: values.type as TripType,   // safe: validate() ensured it's set
+          startDate: format(values.startDate!, "yyyy-MM-dd"),
+          endDate: format(values.endDate!, "yyyy-MM-dd"),
+          budget: values.budget ? Number(values.budget) : null,
+        }
+      }
+    })
+
+    setValues(initialTripValues)
   }
 
   return (
     <form onSubmit={onSubmit}>
       <FieldGroup>
-        <Field>
+        <Field data-invalid={!!errors.title}>
           <FieldLabel htmlFor="trip-name">Trip Name</FieldLabel>
           <Input id="trip-name" placeholder="Trip Name" value={values.title} onChange={e => set("title", e.target.value)} />
+          {errors.title && <FieldError>{errors.title}</FieldError>}
         </Field>
 
-        <Field>
+        <Field data-invalid={!!errors.type}>
           <FieldLabel htmlFor="trip-type">Trip Type</FieldLabel>
           <Combobox
             id="trip-type"
@@ -56,9 +91,10 @@ export default function NewTrip() {
               </ComboboxList>
             </ComboboxContent>
           </Combobox>
+          {errors.type && <FieldError>{errors.type}</FieldError>}
         </Field>
 
-        <Field className="mx-auto w-44">
+        <Field className="mx-auto w-44" data-invalid={!!errors.startDate}>
           <FieldLabel htmlFor="start-date">Start Date</FieldLabel>
           <Popover>
             <PopoverTrigger render={<Button variant="outline" id="start-date" className="justify-start font-normal">{values.startDate ? format(values.startDate, "PPP") : <span>Pick a date</span>}</Button>} />
@@ -71,9 +107,10 @@ export default function NewTrip() {
               />
             </PopoverContent>
           </Popover>
+          {errors.startDate && <FieldError>{errors.startDate}</FieldError>}
         </Field>   
 
-        <Field className="mx-auto w-44">
+        <Field className="mx-auto w-44" data-invalid={!!errors.endDate}>
           <FieldLabel htmlFor="end-date">End Date</FieldLabel>
           <Popover>
             <PopoverTrigger render={<Button variant="outline" id="end-date" className="justify-start font-normal">{values.endDate ? format(values.endDate, "PPP") : <span>Pick a date</span>}</Button>} />
@@ -86,20 +123,44 @@ export default function NewTrip() {
               />
             </PopoverContent>
           </Popover>
+          {errors.endDate && <FieldError>{errors.endDate}</FieldError>}
         </Field>   
 
-        <Field>
+        <Field data-invalid={!!errors.budget}>
           <FieldLabel htmlFor="budget">Budget</FieldLabel>
-          <Input id="budget" type="number" placeholder="Set budget" value={values.budget} onChange={e => set("budget", e.target.value)}/>
+          <Input 
+            id="budget" 
+            type="number" 
+            min="0"
+            step="0.01"
+            placeholder="Set budget" 
+            value={values.budget ?? ""} 
+            onChange={e => set("budget", e.target.value)}
+          />
+          {errors.budget && <FieldError>{errors.budget}</FieldError>}
         </Field>
         
         <Field orientation="horizontal">
-          <Button type="reset" variant="outline">
+          <Button type="button" variant="outline" onClick={() => { setValues(initialTripValues); setErrors({}) }}>
             Reset
           </Button>
-          <Button type="submit">Submit</Button>
+          <Button type="submit" disabled={loading}>
+            {loading ? "Saving..." : "Submit"}
+          </Button>
         </Field> 
       </FieldGroup>
     </form>
   )
 }
+
+type NewTripValues = {
+  title: string;
+  type: TripType | null;
+  startDate: Date | undefined;
+  endDate: Date | undefined;
+  budget?: string;
+}
+
+type Errors = Partial<Record<"title" | "type" | "startDate" | "endDate" | "budget", string>>
+
+export default NewTrip

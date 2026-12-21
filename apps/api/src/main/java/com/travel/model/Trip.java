@@ -45,4 +45,14 @@ public class Trip {
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("dayDate, position")
     private List<TripItem> items = new ArrayList<>();
+
+    public Trip(String ownerId, String title, TripType type,
+            LocalDate startDate, LocalDate endDate, BigDecimal budget) {
+        this.ownerId = ownerId; 
+        this.title = title; 
+        this.type = type;
+        this.startDate = startDate; 
+        this.endDate = endDate; 
+        this.budget = budget;
+}
 }

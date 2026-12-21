@@ -2,11 +2,14 @@ package com.travel.controller;
 
 import java.util.List;
 
+import org.springframework.graphql.data.method.annotation.Argument;
+import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Controller;
 
+import com.travel.model.CreateTripInput;
 import com.travel.model.Trip;
 import com.travel.service.TripService;
 
@@ -20,5 +23,10 @@ public class TripController {
     @QueryMapping
     public List<Trip> myTrips(@AuthenticationPrincipal Jwt jwt) {
         return tripService.getTripsWithItemsByOwnerId(jwt.getSubject());
+    }
+
+    @MutationMapping
+    public Trip createTrip(@Argument CreateTripInput input, @AuthenticationPrincipal Jwt jwt) {
+        return tripService.createTrip(jwt.getSubject(), input);
     }
 }

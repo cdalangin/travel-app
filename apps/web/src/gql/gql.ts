@@ -14,9 +14,11 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { id title }\n  }  \n": typeof types.CreateTripDocument,
     "\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n": typeof types.MyTripsDocument,
 };
 const documents: Documents = {
+    "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { id title }\n  }  \n": types.CreateTripDocument,
     "\n  query MyTrips {\n    myTrips {\n      id\n      title\n      type\n      startDate\n      items { id title category dayDate position }\n    }\n  }\n": types.MyTripsDocument,
 };
 
@@ -34,6 +36,10 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { id title }\n  }  \n"): (typeof documents)["\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { id title }\n  }  \n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
