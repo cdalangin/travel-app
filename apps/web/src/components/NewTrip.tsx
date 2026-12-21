@@ -141,6 +141,8 @@ const NewTrip = () => {
           {errors.budget && <FieldError>{errors.budget}</FieldError>}
         </Field>
         
+        {error && <FieldError>{error.message}</FieldError>}
+
         <Field orientation="horizontal">
           <Button type="button" variant="outline" onClick={() => { setValues(initialTripValues); setErrors({}) }}>
             Reset

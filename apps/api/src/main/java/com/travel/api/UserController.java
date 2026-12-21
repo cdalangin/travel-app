@@ -10,7 +10,7 @@ public class UserController {
     record User(String id) {}
 
     @QueryMapping
-    User me(@AuthenticationPrincipal Jwt jwt) {
+    User user(@AuthenticationPrincipal Jwt jwt) {
         return new User(jwt.getSubject());
     }
 }
