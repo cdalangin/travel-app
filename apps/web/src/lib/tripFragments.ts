@@ -10,6 +10,12 @@ export const TRIP_FIELDS = graphql(`
     startDate
     endDate
     budget
-    items { id title category dayDate position }
+    items { ...TripItemFields }
+  }
+`)
+
+export const TRIP_ITEM_FIELDS = graphql(`
+  fragment TripItemFields on TripItem {
+    id title category dayDate position
   }
 `)

@@ -52,7 +52,7 @@ const NewTrip = () => {
       variables: {
         input: {
           title: values.title.trim(),
-          type: values.type as TripType,   // safe: validate() ensured it's set
+          type: values.type,
           startDate: format(values.startDate!, "yyyy-MM-dd"),
           endDate: format(values.endDate!, "yyyy-MM-dd"),
           budget: values.budget ? Number(values.budget) : null,
@@ -79,7 +79,7 @@ const NewTrip = () => {
             items={tripTypes}
             itemToStringValue={(type: string) => type}
             value={values.type}
-            onValueChange={v => set("type", v)}
+            onValueChange={v => set("type", v as TripType)}
           >
             <ComboboxInput placeholder="Select" />
             <ComboboxContent>

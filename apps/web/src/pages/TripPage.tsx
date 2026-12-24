@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@apollo/client/react'
 import { graphql } from '../gql'
 import '../lib/tripFragments'
+import TripItemSection from '../components/TripItemSection'
 
 const TRIP_QUERY = graphql(`
   query Trip($id: ID!) {
@@ -29,15 +30,7 @@ export default function TripPage() {
         {trip.type} · {trip.startDate} – {trip.endDate}
         {trip.budget != null && ` · Budget ${trip.budget}`}
       </p>
-      {trip.items.length === 0 ? (
-        <p>No items yet</p>
-      ) : (
-        <ul>
-          {trip.items.map((item) => (
-            <li key={item.id}>{item.dayDate} – {item.title} ({item.category})</li>
-          ))}
-        </ul>
-      )}
+      <TripItemSection tripItems={trip.items} />
     </section>
   )
 }
