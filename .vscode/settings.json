@@ -15,5 +15,7 @@
     ],
     "eslint.workingDirectories": ["apps/web"],
     "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
-    "java.compile.nullAnalysis.mode": "automatic"
+    "editor.tabSize": 2,
+    "java.compile.nullAnalysis.mode": "automatic",
+    "editor.formatOnPaste": true
 }

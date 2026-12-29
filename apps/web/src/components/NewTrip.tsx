@@ -5,7 +5,7 @@ import { useMutation } from '@apollo/client/react'
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList, Input, Button, Field, FieldGroup, FieldLabel, FieldError, Calendar, Popover, PopoverContent, PopoverTrigger } from "@/components/ui"
 import { graphql } from '../gql'
 import '../lib/tripFragments'
-import type { TripType } from '../gql/graphql';
+import type { CreateTripInput, TripType } from '../gql/graphql';
  
 const CREATE_TRIP = graphql(`
   mutation CreateTrip($input: CreateTripInput!) {
@@ -13,7 +13,7 @@ const CREATE_TRIP = graphql(`
   }  
 `)
 const tripTypes = ["FRIENDS", "FAMILY", "SOLO", "WORK", "COUPLE", "OTHER"]
-const initialTripValues = { title: "", type: null, startDate: undefined, endDate: undefined, budget: "" }
+const initialTripValues: NewTripValues = { title: "", type: null, startDate: undefined, endDate: undefined, budget: "" }
 
 const validateInput = (input: NewTripValues): Errors => {
   const e: Errors = {}
@@ -29,10 +29,21 @@ const validateInput = (input: NewTripValues): Errors => {
   return e
 }
 
+const toInput = (v: NewTripValues): CreateTripInput | null => {
+  if (!v.title.trim() || !v.type || !v.startDate || !v.endDate) return null
+  return {
+    title: v.title.trim(),
+    type: v.type,
+    startDate: format(v.startDate, "yyyy-MM-dd"),
+    endDate: format(v.endDate, "yyyy-MM-dd"),
+    budget: v.budget ? Number(v.budget) : null,
+  }
+}
+
 const NewTrip = () => {
   const [values, setValues] = useState<NewTripValues>(initialTripValues)
   const [errors, setErrors] = useState<Errors>({})
-  const [createTrip, { loading, error }] = useMutation(CREATE_TRIP, {
+  const [createTrip, { loading, error, reset: resetMutation }] = useMutation(CREATE_TRIP, {
     refetchQueries: ["MyTrips"]
   })
   
@@ -40,6 +51,12 @@ const NewTrip = () => {
     setValues(prev => ({ ...prev, [k]: v }))
   }
     
+  const resetForm = () => {
+    setValues(initialTripValues)
+    setErrors({})
+    resetMutation()
+  }
+
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
@@ -48,19 +65,16 @@ const NewTrip = () => {
 
     if (Object.keys(errs).length) return
 
-    await createTrip({
-      variables: {
-        input: {
-          title: values.title.trim(),
-          type: values.type,
-          startDate: format(values.startDate!, "yyyy-MM-dd"),
-          endDate: format(values.endDate!, "yyyy-MM-dd"),
-          budget: values.budget ? Number(values.budget) : null,
-        }
-      }
-    })
+    const input = toInput(values)
+    if (!input) return
 
-    setValues(initialTripValues)
+    try {
+      await createTrip({ variables: { input } })
+    } catch {
+      return // keep the form filled in; the message comes from the mutation's error
+    }
+
+    resetForm()
   }
 
   return (
@@ -79,7 +93,7 @@ const NewTrip = () => {
             items={tripTypes}
             itemToStringValue={(type: string) => type}
             value={values.type}
-            onValueChange={v => set("type", v as TripType)}
+            onValueChange={v => set("type", v as TripType | null)}
           >
             <ComboboxInput placeholder="Select" />
             <ComboboxContent>
@@ -144,7 +158,7 @@ const NewTrip = () => {
         {error && <FieldError>{error.message}</FieldError>}
 
         <Field orientation="horizontal">
-          <Button type="button" variant="outline" onClick={() => { setValues(initialTripValues); setErrors({}) }}>
+          <Button type="button" variant="outline" onClick={resetForm}>
             Reset
           </Button>
           <Button type="submit" disabled={loading}>
