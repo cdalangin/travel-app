@@ -23,8 +23,8 @@ const TripItemSection = ({
     .sort(byPosition);
 
   return (
-    <div className="flex gap-4 overflow-x-auto">
-      <ItemColumn heading={"Unscheduled"} items={unscheduled} triggerHandler={triggerHandler} /> 
+    <section className="flex gap-4 overflow-x-auto">
+      <ItemColumn heading={"Unscheduled"} items={unscheduled} triggerHandler={triggerHandler} />
       {days.map((day) => (
         <ItemColumn
           key={day}
@@ -32,39 +32,39 @@ const TripItemSection = ({
           items={tripItems
             .filter((item) => item.dayDate === day)
             .sort(byPosition)}
-          triggerHandler={triggerHandler} 
+          triggerHandler={triggerHandler}
         />
       ))}
-    </div>
+    </section>
   );
 };
 
 const ItemColumn = (
-  { heading, items, triggerHandler }: 
-  { heading: string, items: TripItemFieldsFragment[], triggerHandler: ReactDialog.Handle<string>} ) => {
-    return (
-      <section className="min-w-48 flex-1">
-        <h3>
-          {heading}
-        </h3>
-        {items.length === 0 ? (
-          <>
-            <p>No items yet</p>
-          </>
-        ) : (
-          <ul>
-            {items.map((item) => (
-              <li key={item.id}>
-                {item.title} ({item.category})
-              </li>
-            ))}
-          </ul>
-        )}
-        <DialogTrigger id={`trigger-${heading}`} handle={triggerHandler} payload={heading}>
-          Add New
-        </DialogTrigger>
-      </section>
-    );
+  { heading, items, triggerHandler }:
+    { heading: string, items: TripItemFieldsFragment[], triggerHandler: ReactDialog.Handle<string> }) => {
+  return (
+    <section className="min-w-48 flex-1">
+      <h3>
+        {heading}
+      </h3>
+      {items.length === 0 ? (
+        <>
+          <p>No items yet</p>
+        </>
+      ) : (
+        <ul>
+          {items.map((item) => (
+            <li key={item.id}>
+              {item.title} ({item.category})
+            </li>
+          ))}
+        </ul>
+      )}
+      <DialogTrigger id={`trigger-${heading}`} handle={triggerHandler} payload={heading}>
+        Add New
+      </DialogTrigger>
+    </section>
+  );
 }
 
 interface TripItemSectionProps {
