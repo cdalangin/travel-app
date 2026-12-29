@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Dialog as ReactDialog } from "@base-ui/react/dialog";
 
 import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, FieldError } from "@/components/ui"
@@ -6,6 +7,7 @@ import { useDeleteTrip } from '../lib/tripActions';
 
 const DeleteTripDialog = ({ triggerHandler, trip }: DeleteTripDialogProps) => {
   const [deleteTrip, { loading, error, reset }] = useDeleteTrip()
+  const navigate = useNavigate()
   const itemCount = trip.items.length
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -14,12 +16,13 @@ const DeleteTripDialog = ({ triggerHandler, trip }: DeleteTripDialogProps) => {
 
   const onDelete = async () => {
     try {
-      await deleteTrip({ id: trip.id })
+      await deleteTrip({ variables: { id: trip.id } })
     } catch {
       return
     }
 
     triggerHandler.close()
+    navigate("/")
   }
 
   return (

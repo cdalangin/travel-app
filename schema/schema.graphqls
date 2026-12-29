@@ -10,6 +10,8 @@ type User {
 
 type Mutation {
   createTrip(input: CreateTripInput!): Trip!
+  updateTrip(id: ID!, input: CreateTripInput!): Trip!
+  deleteTrip(id: ID!): ID!    # returns the deleted trip's id
   createTripItem(input: CreateTripItemInput!): TripItem!
 }
 

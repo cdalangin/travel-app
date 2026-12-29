@@ -39,6 +39,18 @@ public class TripController {
     }
 
     @MutationMapping
+    public Trip updateTrip(@Argument UUID id, @Argument CreateTripInput input,
+            @AuthenticationPrincipal Jwt jwt) {
+        return tripService.updateTrip(jwt.getSubject(), id, input);
+    }
+
+    @MutationMapping
+    public UUID deleteTrip(@Argument UUID id, @AuthenticationPrincipal Jwt jwt) {
+        tripService.deleteTrip(jwt.getSubject(), id);
+        return id;
+    }
+
+    @MutationMapping
     public TripItem createTripItem(@Argument CreateTripItemInput input, @AuthenticationPrincipal Jwt jwt) {
         return tripService.createTripItem(jwt.getSubject(), input);
     }

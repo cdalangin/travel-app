@@ -1,23 +1,29 @@
-import { useState } from 'react'
-import type { CreateTripInput } from '../gql/graphql'
+import { useMutation } from '@apollo/client/react'
 
-// Placeholders until the API has updateTrip and deleteTrip. They return the same
-// [mutate, state] shape as Apollo's useMutation, so the dialogs won't need to change much.
-const useNotConnected = <V,>(message: string) => {
-  const [error, setError] = useState<Error>()
+import { graphql } from '../gql'
+import './tripFragments'
 
-  const mutate = async (variables: V): Promise<void> => {
-    const notConnected = new Error(message)
-    console.info(message, variables)
-    setError(notConnected)
-    throw notConnected
+const UPDATE_TRIP = graphql(`
+  mutation UpdateTrip($id: ID!, $input: CreateTripInput!) {
+    updateTrip(id: $id, input: $input) { ...TripFields }
   }
+`)
 
-  return [mutate, { loading: false, error, reset: () => setError(undefined) }] as const
-}
+const DELETE_TRIP = graphql(`
+  mutation DeleteTrip($id: ID!) {
+    deleteTrip(id: $id)
+  }
+`)
 
-export const useUpdateTrip = () =>
-  useNotConnected<{ id: string; input: CreateTripInput }>("Saving changes isn't connected yet")
+// the returned trip has an id, so Apollo updates the cached copy by itself
+export const useUpdateTrip = () => useMutation(UPDATE_TRIP)
 
 export const useDeleteTrip = () =>
-  useNotConnected<{ id: string }>("Deleting trips isn't connected yet")
+  useMutation(DELETE_TRIP, {
+    // drop the trip from the cache so the home page lists don't show it
+    update(cache, { data }) {
+      if (!data) return
+      cache.evict({ id: cache.identify({ __typename: 'Trip', id: data.deleteTrip }) })
+      cache.gc()
+    },
+  })

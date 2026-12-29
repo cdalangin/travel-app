@@ -44,24 +44,61 @@ public class TripService {
 
     @Transactional
     public Trip createTrip(String ownerId, CreateTripInput in) {
+        TripDetails d = validate(in);
+        return tripRepo.save(new Trip(ownerId, d.title(), in.type(), d.startDate(), d.endDate(), d.budget()));
+    }
+
+    /** Replaces the details of a trip the caller owns. Its items must still fit in the new dates. */
+    @Transactional
+    public Trip updateTrip(String ownerId, UUID id, CreateTripInput in) {
+        Trip trip = requireOwnedTrip(id, ownerId);
+        TripDetails d = validate(in);
+
+        boolean strandsItems = trip.getItems().stream()
+            .map(t -> t.getDayDate())
+            .anyMatch(day -> day != null && (day.isBefore(d.startDate()) || day.isAfter(d.endDate())));
+        if (strandsItems)
+            throw new InvalidInputException("some itinerary items fall outside these dates");
+
+        trip.update(d.title(), in.type(), d.startDate(), d.endDate(), d.budget());
+        return trip;
+    }
+
+    /** Deletes a trip the caller owns, along with its items. */
+    @Transactional
+    public void deleteTrip(String ownerId, UUID id) {
+        tripRepo.delete(requireOwnedTrip(id, ownerId));
+    }
+
+    private Trip requireOwnedTrip(UUID id, String ownerId) {
+        return tripRepo.findByIdAndOwnerId(id, ownerId)
+            .orElseThrow(() -> new InvalidInputException("Trip not found"));
+    }
+
+    /** The checks shared by creating and updating a trip. */
+    private static TripDetails validate(CreateTripInput in) {
         LocalDate start = parseDate(in.startDate(), "startDate");
         LocalDate end = parseDate(in.endDate(), "endDate");
-        if (in.title() == null || in.title().isBlank())
+        String title = in.title().trim();
+        if (title.isEmpty())
             throw new InvalidInputException("title is required");
+        if (title.length() > TITLE_MAX_LENGTH)
+            throw new InvalidInputException("title can't be longer than " + TITLE_MAX_LENGTH + " characters");
         if (end.isBefore(start))
             throw new InvalidInputException("endDate must be on or after startDate");
         if (in.budget() != null && in.budget() < 0)
             throw new InvalidInputException("budget must be >= 0");
 
         BigDecimal budget = in.budget() == null ? null : BigDecimal.valueOf(in.budget());
-        return tripRepo.save(new Trip(ownerId, in.title().trim(), in.type(), start, end, budget));
+        return new TripDetails(title, start, end, budget);
     }
+
+    private record TripDetails(String title, LocalDate startDate, LocalDate endDate, BigDecimal budget) {}
 
     /** Adds an item to the end of its day (or of the unscheduled list) on a trip the caller owns. */
     @Transactional
     public TripItem createTripItem(String ownerId, CreateTripItemInput in) {
-        Trip trip = tripRepo.findByIdAndOwnerId(in.tripId(), ownerId)
-            .orElseThrow(() -> new InvalidInputException("Trip not found"));
+        Trip trip = requireOwnedTrip(in.tripId(), ownerId);
 
         String title = in.title().trim();
         if (title.isEmpty())

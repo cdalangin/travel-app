@@ -104,7 +104,7 @@ const TripDialog = ({ triggerHandler, trip }: TripDialogProps) => {
     if (!input) return
 
     try {
-      if (trip) await updateTrip({ id: trip.id, input })
+      if (trip) await updateTrip({ variables: { id: trip.id, input } })
       else await createTrip({ variables: { input } })
     } catch {
       return

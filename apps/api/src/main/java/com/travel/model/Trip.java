@@ -54,5 +54,14 @@ public class Trip {
         this.startDate = startDate; 
         this.endDate = endDate; 
         this.budget = budget;
-}
+    }
+
+    public void update(String title, TripType type,
+            LocalDate startDate, LocalDate endDate, BigDecimal budget) {
+        this.title = title;
+        this.type = type;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.budget = budget;
+    }
 }

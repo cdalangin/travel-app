@@ -16,6 +16,8 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
 type Documents = {
     "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { ...TripFields }\n  }  \n": typeof types.CreateTripDocument,
     "\n  mutation CreateTripItem($input: CreateTripItemInput!) {\n    createTripItem(input: $input) { ...TripItemFields }\n  }\n": typeof types.CreateTripItemDocument,
+    "\n  mutation UpdateTrip($id: ID!, $input: CreateTripInput!) {\n    updateTrip(id: $id, input: $input) { ...TripFields }\n  }\n": typeof types.UpdateTripDocument,
+    "\n  mutation DeleteTrip($id: ID!) {\n    deleteTrip(id: $id)\n  }\n": typeof types.DeleteTripDocument,
     "\n  fragment TripFields on Trip {\n    id\n    title\n    type\n    startDate\n    endDate\n    budget\n    items { ...TripItemFields }\n  }\n": typeof types.TripFieldsFragmentDoc,
     "\n  fragment TripItemFields on TripItem {\n    id title category startTime description dayDate position\n  }\n": typeof types.TripItemFieldsFragmentDoc,
     "\n  query MyTrips {\n    myTrips { ...TripFields }\n  }\n": typeof types.MyTripsDocument,
@@ -24,6 +26,8 @@ type Documents = {
 const documents: Documents = {
     "\n  mutation CreateTrip($input: CreateTripInput!) {\n    createTrip(input: $input) { ...TripFields }\n  }  \n": types.CreateTripDocument,
     "\n  mutation CreateTripItem($input: CreateTripItemInput!) {\n    createTripItem(input: $input) { ...TripItemFields }\n  }\n": types.CreateTripItemDocument,
+    "\n  mutation UpdateTrip($id: ID!, $input: CreateTripInput!) {\n    updateTrip(id: $id, input: $input) { ...TripFields }\n  }\n": types.UpdateTripDocument,
+    "\n  mutation DeleteTrip($id: ID!) {\n    deleteTrip(id: $id)\n  }\n": types.DeleteTripDocument,
     "\n  fragment TripFields on Trip {\n    id\n    title\n    type\n    startDate\n    endDate\n    budget\n    items { ...TripItemFields }\n  }\n": types.TripFieldsFragmentDoc,
     "\n  fragment TripItemFields on TripItem {\n    id title category startTime description dayDate position\n  }\n": types.TripItemFieldsFragmentDoc,
     "\n  query MyTrips {\n    myTrips { ...TripFields }\n  }\n": types.MyTripsDocument,
@@ -52,6 +56,14 @@ export function graphql(source: "\n  mutation CreateTrip($input: CreateTripInput
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation CreateTripItem($input: CreateTripItemInput!) {\n    createTripItem(input: $input) { ...TripItemFields }\n  }\n"): (typeof documents)["\n  mutation CreateTripItem($input: CreateTripItemInput!) {\n    createTripItem(input: $input) { ...TripItemFields }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateTrip($id: ID!, $input: CreateTripInput!) {\n    updateTrip(id: $id, input: $input) { ...TripFields }\n  }\n"): (typeof documents)["\n  mutation UpdateTrip($id: ID!, $input: CreateTripInput!) {\n    updateTrip(id: $id, input: $input) { ...TripFields }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTrip($id: ID!) {\n    deleteTrip(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteTrip($id: ID!) {\n    deleteTrip(id: $id)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
