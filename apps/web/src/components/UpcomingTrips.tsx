@@ -1,11 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { MyTripsQuery } from '../gql/graphql'
-import { differenceInCalendarDays, parseISO } from 'date-fns'
+import { getDaysLeft } from '@/shared/Utilities'
 import { Card, CardDescription, CardHeader, CardTitle, Badge } from '@/components/ui'
-
-function getDaysLeft(startDate: string): number {
-    return differenceInCalendarDays(parseISO(startDate), new Date())
-}
 
 const UpcomingTrips = ({ trips }: UpcomingTripsProps) => {
     return (
@@ -22,7 +18,7 @@ const UpcomingTrips = ({ trips }: UpcomingTripsProps) => {
                                         <CardDescription>
                                             <Badge variant="secondary">{trip.type}</Badge>
                                             <div>{trip.startDate} - {trip.endDate}</div>
-                                            <div>{getDaysLeft(trip.startDate) === 1 ? "1 day left" : `${getDaysLeft(trip.startDate)} days left`}</div>
+                                            <div>{getDaysLeft(trip.startDate)}</div>
                                             <div>{trip.budget}</div>
                                         </CardDescription>
                                     </CardHeader>

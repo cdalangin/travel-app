@@ -4,7 +4,7 @@ import { format } from 'date-fns'
 
 import { graphql } from '../gql'
 import { DialogTrigger } from '@/components/ui'
-import NewTripDialog from '@/components/NewTripDialog'
+import TripDialog from '@/components/TripDialog'
 import AllTrips from '@/components/AllTrips'
 import UpcomingTrips from '@/components/UpcomingTrips';
 import '../lib/tripFragments'
@@ -31,7 +31,7 @@ export default function Home() {
     <section>
       <UpcomingTrips trips={getUpcomingTrips(data?.myTrips ?? [])} />
       <DialogTrigger handle={newTripDialogHandler} className="fixed bottom-6 right-6 z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-sky-200 text-3xl shadow-lg hover:bg-sky-300 color-white" aria-label='New Trip'>+</DialogTrigger>
-      <NewTripDialog triggerHandler={newTripDialogHandler} />
+      <TripDialog triggerHandler={newTripDialogHandler} />
       <AllTrips trips={data?.myTrips ?? []} />
     </section>
   )

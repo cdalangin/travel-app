@@ -3,10 +3,13 @@ import { useQuery } from "@apollo/client/react";
 import { Dialog as ReactDialog } from "@base-ui/react/dialog";
 
 import { graphql } from "../gql";
-import * as UI from "@/components/ui";
+import { DialogTrigger, Badge, Button } from "@/components/ui";
 import "../lib/tripFragments";
+import { getDaysLeft } from "@/shared/Utilities";
 import TripItemSection from "../components/TripItemSection";
 import TripItemDialog from "../components/TripItemDialog";
+import TripDialog from "../components/TripDialog";
+import DeleteTripDialog from "../components/DeleteTripDialog";
 
 const TRIP_QUERY = graphql(`
   query Trip($id: ID!) {
@@ -17,6 +20,8 @@ const TRIP_QUERY = graphql(`
 `);
 
 const tripItemDialogHandler = ReactDialog.createHandle<string>();
+const editTripDialogHandler = ReactDialog.createHandle<string>();
+const deleteTripDialogHandler = ReactDialog.createHandle<string>();
 
 export default function TripPage() {
   const { tripId } = useParams<{ tripId: string }>();
@@ -32,13 +37,21 @@ export default function TripPage() {
   const trip = data.trip;
   return (
     <section>
-      <Link to="/">← All trips</Link>
-      <h2>{trip.title}</h2>
-      <p>
-        {trip.type} · {trip.startDate} – {trip.endDate}
-        {trip.budget != null && ` · Budget ${trip.budget}`}
-      </p>
-      <UI.DialogTrigger handle={tripItemDialogHandler}>Open</UI.DialogTrigger>
+      <Link to="/" className="">← All trips</Link>
+      <div>
+        <h2>{trip.title}</h2>
+        <p>{trip.startDate} – {trip.endDate}</p>
+        <p>{trip.budget != null && ` · Budget ${trip.budget}`}</p>
+        <Badge>{trip.type}</Badge>
+        <p>{getDaysLeft(trip.startDate)}</p>
+      </div>
+      <div>
+        <DialogTrigger handle={editTripDialogHandler} render={<Button variant="secondary">Edit Trip</Button>} />
+        <DialogTrigger handle={deleteTripDialogHandler} render={<Button variant="destructive">Delete Trip</Button>} />
+      </div>
+      <TripDialog key={`edit-${trip.id}`} triggerHandler={editTripDialogHandler} trip={trip} />
+      <DeleteTripDialog key={`delete-${trip.id}`} triggerHandler={deleteTripDialogHandler} trip={trip} />
+      <DialogTrigger handle={tripItemDialogHandler} className="fixed bottom-6 right-6 z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-sky-200 text-3xl shadow-lg hover:bg-sky-300 color-white">+</DialogTrigger>
       <TripItemDialog key={trip.id} handle={tripItemDialogHandler} trip={trip} />
 
       <TripItemSection

@@ -1,6 +1,6 @@
 import { eachDayOfInterval, format, parseISO } from 'date-fns'
 import type { TripItemFieldsFragment } from '../gql/graphql'
-import { DialogTrigger } from "@/components/ui"
+import { DialogTrigger, Button } from "@/components/ui"
 import { Dialog as ReactDialog } from "@base-ui/react/dialog";
 
 const byPosition = (a: TripItemFieldsFragment, b: TripItemFieldsFragment) => a.position - b.position
@@ -60,9 +60,7 @@ const ItemColumn = (
           ))}
         </ul>
       )}
-      <DialogTrigger id={`trigger-${heading}`} handle={triggerHandler} payload={heading}>
-        Add New
-      </DialogTrigger>
+      <DialogTrigger id={`trigger-${heading}`} handle={triggerHandler} payload={heading} render={<Button variant="secondary">Add New</Button>} />
     </section>
   );
 }
