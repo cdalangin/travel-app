@@ -32,7 +32,7 @@ public class TripItem {
 
     private LocalTime startTime;
 
-    private String locationText;
+    private String description;
 
     private LocalDate dayDate;
 
@@ -43,4 +43,15 @@ public class TripItem {
 
     @UpdateTimestamp
     private OffsetDateTime updatedAt;
+
+    public TripItem(Trip trip, String title, CategoryType category, LocalTime startTime,
+            String description, LocalDate dayDate, int position) {
+        this.trip = trip;
+        this.title = title;
+        this.category = category;
+        this.startTime = startTime;
+        this.description = description;
+        this.dayDate = dayDate;
+        this.position = position;
+    }
 }

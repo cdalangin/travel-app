@@ -11,7 +11,9 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Controller;
 
 import com.travel.model.CreateTripInput;
+import com.travel.model.CreateTripItemInput;
 import com.travel.model.Trip;
+import com.travel.model.TripItem;
 import com.travel.service.TripService;
 
 import lombok.RequiredArgsConstructor;
@@ -34,5 +36,10 @@ public class TripController {
     @MutationMapping
     public Trip createTrip(@Argument CreateTripInput input, @AuthenticationPrincipal Jwt jwt) {
         return tripService.createTrip(jwt.getSubject(), input);
+    }
+
+    @MutationMapping
+    public TripItem createTripItem(@Argument CreateTripItemInput input, @AuthenticationPrincipal Jwt jwt) {
+        return tripService.createTripItem(jwt.getSubject(), input);
     }
 }

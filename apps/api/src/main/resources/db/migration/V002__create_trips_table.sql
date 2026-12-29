@@ -21,7 +21,7 @@ CREATE TABLE trip_items (
     title           VARCHAR(255) NOT NULL,
     category        VARCHAR(32) NOT NULL,
     start_time      TIME,
-    location_text   VARCHAR(255),
+    description     VARCHAR(2000),
     day_date        DATE, -- NULL = unscheduled ideas
     position        INT NOT NULL DEFAULT 0,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(), 
