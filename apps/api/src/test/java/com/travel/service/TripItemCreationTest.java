@@ -62,6 +62,18 @@ class TripItemCreationTest {
     }
 
     @Test
+    void itemsComeBackByStartTimeWithUntimedOnesLast() {
+        add(OWNER, "untimed first", null, null, "2026-05-01");
+        add(OWNER, "evening", "19:00", null, "2026-05-01");
+        add(OWNER, "untimed second", null, null, "2026-05-01");
+        add(OWNER, "morning", "08:00", null, "2026-05-01");
+
+        var titles = tripService.getTripForOwner(tripId, OWNER).orElseThrow()
+            .getItems().stream().map(TripItem::getTitle).toList();
+        assertEquals(java.util.List.of("morning", "evening", "untimed first", "untimed second"), titles);
+    }
+
+    @Test
     void blankDescriptionIsStoredAsNull() {
         assertNull(add(OWNER, "a", null, "   ", null).getDescription());
     }

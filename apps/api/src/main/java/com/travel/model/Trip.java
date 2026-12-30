@@ -43,7 +43,7 @@ public class Trip {
     private OffsetDateTime updatedAt;
 
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("dayDate, position")
+    @OrderBy("dayDate, startTime, position")
     private List<TripItem> items = new ArrayList<>();
 
     public Trip(String ownerId, String title, TripType type,
