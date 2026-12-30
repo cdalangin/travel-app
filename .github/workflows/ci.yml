@@ -15,6 +15,8 @@ jobs:
       - run: git diff --exit-code src/gql # fails if generated types are stale
       - run: pnpm lint
       - run: pnpm exec tsc -b
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
       # Add `- run: pnpm test --run` once the web app has a test script.
   api:
     runs-on: ubuntu-latest

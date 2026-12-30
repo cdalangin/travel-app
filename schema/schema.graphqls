@@ -1,7 +1,81 @@
 type Query {
-  me: User!
+  user: User!
+  myTrips: [Trip!]!
+  trip(id: ID!): Trip
 }
 
 type User {
   id: ID!
+}
+
+type Mutation {
+  createTrip(input: CreateTripInput!): Trip!
+  updateTrip(id: ID!, input: CreateTripInput!): Trip!
+  deleteTrip(id: ID!): ID!
+  createTripItem(input: CreateTripItemInput!): TripItem!
+  updateTripItem(id: ID!, input: UpdateTripItemInput!): TripItem!
+  deleteTripItem(id: ID!): ID!
+}
+
+input CreateTripInput {
+  title: String!
+  type: TripType!
+  startDate: String!   # yyyy-MM-dd
+  endDate: String!
+  budget: Float
+}
+
+input CreateTripItemInput {
+  tripId: ID!
+  title: String!
+  category: CategoryType!
+  startTime: String     # HH:mm or HH:mm:ss
+  description: String
+  dayDate: String       # yyyy-MM-dd, null = unscheduled
+}
+
+input UpdateTripItemInput {
+  title: String!
+  category: CategoryType!
+  startTime: String
+  description: String
+  dayDate: String
+}
+
+enum TripType {
+  FRIENDS
+  FAMILY
+  SOLO
+  WORK
+  COUPLE
+  OTHER
+}
+
+enum CategoryType {
+  FOOD
+  ACTIVITY
+  TRANSPORT
+  LODGING
+  OTHER
+}
+
+# Dates/times are ISO-8601 strings
+type Trip {
+  id: ID!
+  title: String!
+  type: TripType!
+  startDate: String!
+  endDate: String!
+  budget: Float
+  items: [TripItem!]!
+}
+
+type TripItem {
+  id: ID!
+  title: String!
+  category: CategoryType!
+  startTime: String
+  description: String
+  dayDate: String
+  position: Int!
 }

@@ -1,3 +1,23 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "sqltools.connections": [
+        {
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 5432,
+            "askForPassword": true,
+            "driver": "PostgreSQL",
+            "name": "TravelApp",
+            "database": "travel-app",
+            "username": "user123"
+        }
+    ],
+    "eslint.workingDirectories": ["apps/web"],
+    "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+    "editor.tabSize": 2,
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.server.launchMode": "Standard",
+    "java.jdt.ls.vmargs": "-Xmx1G",
+    "editor.formatOnPaste": true
 }

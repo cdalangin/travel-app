@@ -1,4 +1,4 @@
-package com.example.travel.api;
+package com.travel.api;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

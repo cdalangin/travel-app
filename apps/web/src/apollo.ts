@@ -17,5 +17,18 @@ const authLink = new SetContextLink(async ({ headers }) => {
 
 export const client = new ApolloClient({
   link: authLink.concat(new HttpLink({ uri: '/graphql' })),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      Query: {
+        fields: {
+          // Serve trip(id) from the Trip entity already cached by myTrips.
+          trip: {
+            read(_, { args, toReference }) {
+              return toReference({ __typename: 'Trip', id: args?.id })
+            },
+          },
+        },
+      },
+    },
+  }),
 })

@@ -12,13 +12,11 @@ import { client } from './apollo'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Authenticator signUpAttributes={['email']}>
-      {({ signOut }) => (
-        <ApolloProvider client={client}>
-          <BrowserRouter>
-            <App signOut={signOut} />
-          </BrowserRouter>
-        </ApolloProvider>
-      )}
+      <ApolloProvider client={client}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ApolloProvider>
     </Authenticator>
   </StrictMode>,
 )
