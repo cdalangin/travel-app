@@ -1,3 +1,4 @@
+import type { Reference } from '@apollo/client'
 import { useMutation } from '@apollo/client/react'
 
 import { graphql } from '../gql'
@@ -17,10 +18,16 @@ const DELETE_TRIP_ITEM = graphql(`
 
 export const useUpdateTripItem = () => useMutation(UPDATE_TRIP_ITEM)
 
-export const useDeleteTripItem = () =>
+export const useDeleteTripItem = (tripId: string) =>
   useMutation(DELETE_TRIP_ITEM, {
     update(cache, { data }) {
       if (!data) return
+      cache.modify<{ items: Reference[] }>({
+        id: cache.identify({ __typename: 'Trip', id: tripId }),
+        fields: {
+          items: (items, { readField }) => items.filter((item) => readField('id', item) !== data.deleteTripItem),
+        },
+      })
       cache.evict({ id: cache.identify({ __typename: 'TripItem', id: data.deleteTripItem }) })
       cache.gc()
     },

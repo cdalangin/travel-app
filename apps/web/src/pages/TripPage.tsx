@@ -60,7 +60,7 @@ export default function TripPage() {
       <TripItemDialog key={trip.id} handle={tripItemDialogHandler} trip={trip} />
 
       <EditTripItemDialog handle={editTripItemDialogHandler} trip={trip} />
-      <DeleteTripItemDialog handle={deleteTripItemDialogHandler} />
+      <DeleteTripItemDialog key={`delete-item-${trip.id}`} handle={deleteTripItemDialogHandler} tripId={trip.id} />
 
       <TripItemSection
         editHandler={editTripItemDialogHandler}
