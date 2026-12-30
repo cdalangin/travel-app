@@ -5,7 +5,7 @@ import { Dialog as ReactDialog } from "@base-ui/react/dialog";
 import { graphql } from "../gql";
 import { DialogTrigger, Badge, Button } from "@/components/ui";
 import "../lib/tripFragments";
-import { getDaysLeft } from "@/shared/Utilities";
+import { getDaysLeft } from "@/lib/utils";
 import TripItemSection from "../components/TripItemSection";
 import TripItemDialog from "../components/TripItemDialog";
 import EditTripItemDialog from "../components/EditTripItemDialog";

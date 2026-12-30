@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { MyTripsQuery } from '../gql/graphql'
-import { getDaysLeft } from '@/shared/Utilities'
+import { getDaysLeft } from '@/lib/utils'
 import { Card, CardDescription, CardHeader, CardTitle, Badge } from '@/components/ui'
 
 const UpcomingTrips = ({ trips }: UpcomingTripsProps) => {
