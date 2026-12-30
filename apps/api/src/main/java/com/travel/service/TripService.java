@@ -17,6 +17,7 @@ import com.travel.model.CreateTripInput;
 import com.travel.model.CreateTripItemInput;
 import com.travel.model.Trip;
 import com.travel.model.TripItem;
+import com.travel.model.UpdateTripItemInput;
 import com.travel.repository.TripItemRepo;
 import com.travel.repository.TripRepo;
 
@@ -48,7 +49,6 @@ public class TripService {
         return tripRepo.save(new Trip(ownerId, d.title(), in.type(), d.startDate(), d.endDate(), d.budget()));
     }
 
-    /** Replaces the details of a trip the caller owns. Its items must still fit in the new dates. */
     @Transactional
     public Trip updateTrip(String ownerId, UUID id, CreateTripInput in) {
         Trip trip = requireOwnedTrip(id, ownerId);
@@ -64,7 +64,6 @@ public class TripService {
         return trip;
     }
 
-    /** Deletes a trip the caller owns, along with its items. */
     @Transactional
     public void deleteTrip(String ownerId, UUID id) {
         tripRepo.delete(requireOwnedTrip(id, ownerId));
@@ -75,7 +74,6 @@ public class TripService {
             .orElseThrow(() -> new InvalidInputException("Trip not found"));
     }
 
-    /** The checks shared by creating and updating a trip. */
     private static TripDetails validate(CreateTripInput in) {
         LocalDate start = parseDate(in.startDate(), "startDate");
         LocalDate end = parseDate(in.endDate(), "endDate");
@@ -95,33 +93,61 @@ public class TripService {
 
     private record TripDetails(String title, LocalDate startDate, LocalDate endDate, BigDecimal budget) {}
 
-    /** Adds an item to the end of its day (or of the unscheduled list) on a trip the caller owns. */
     @Transactional
     public TripItem createTripItem(String ownerId, CreateTripItemInput in) {
         Trip trip = requireOwnedTrip(in.tripId(), ownerId);
+        ItemDetails d = validateItem(trip, in.title(), in.description(), in.startTime(), in.dayDate());
 
-        String title = in.title().trim();
+        return tripItemRepo.save(new TripItem(trip, d.title(), in.category(), d.startTime(),
+            d.description(), d.dayDate(), nextPosition(trip, d.dayDate())));
+    }
+
+    @Transactional
+    public TripItem updateTripItem(String ownerId, UUID id, UpdateTripItemInput in) {
+        TripItem item = requireOwnedItem(id, ownerId);
+        Trip trip = item.getTrip();
+        ItemDetails d = validateItem(trip, in.title(), in.description(), in.startTime(), in.dayDate());
+
+        int position = Objects.equals(item.getDayDate(), d.dayDate())
+            ? item.getPosition() : nextPosition(trip, d.dayDate());
+        item.update(d.title(), in.category(), d.startTime(), d.description(), d.dayDate(), position);
+        return item;
+    }
+
+    @Transactional
+    public void deleteTripItem(String ownerId, UUID id) {
+        tripItemRepo.delete(requireOwnedItem(id, ownerId));
+    }
+
+    private TripItem requireOwnedItem(UUID id, String ownerId) {
+        return tripItemRepo.findByIdAndTripOwnerId(id, ownerId)
+            .orElseThrow(() -> new InvalidInputException("Trip item not found"));
+    }
+
+    private static ItemDetails validateItem(Trip trip, String rawTitle, String rawDescription,
+            String rawStartTime, String rawDayDate) {
+        String title = rawTitle.trim();
         if (title.isEmpty())
             throw new InvalidInputException("title is required");
         if (title.length() > TITLE_MAX_LENGTH)
             throw new InvalidInputException("title can't be longer than " + TITLE_MAX_LENGTH + " characters");
 
-        String description = in.description() == null || in.description().isBlank()
-            ? null : in.description().trim();
+        String description = rawDescription == null || rawDescription.isBlank()
+            ? null : rawDescription.trim();
         if (description != null && description.length() > DESCRIPTION_MAX_LENGTH)
             throw new InvalidInputException(
                 "description can't be longer than " + DESCRIPTION_MAX_LENGTH + " characters");
 
-        LocalTime startTime = parseTime(in.startTime());
-        LocalDate dayDate = in.dayDate() == null ? null : parseDate(in.dayDate(), "dayDate");
+        LocalTime startTime = parseTime(rawStartTime);
+        LocalDate dayDate = rawDayDate == null ? null : parseDate(rawDayDate, "dayDate");
         if (dayDate != null && (dayDate.isBefore(trip.getStartDate()) || dayDate.isAfter(trip.getEndDate())))
             throw new InvalidInputException("dayDate must be within the trip");
 
-        return tripItemRepo.save(new TripItem(trip, title, in.category(), startTime,
-            description, dayDate, nextPosition(trip, dayDate)));
+        return new ItemDetails(title, description, startTime, dayDate);
     }
 
-    /** One past the highest position among the items on the same day; a null day means unscheduled. */
+    private record ItemDetails(String title, String description, LocalTime startTime, LocalDate dayDate) {}
+
     private int nextPosition(Trip trip, LocalDate dayDate) {
         return trip.getItems().stream()
             .filter(item -> Objects.equals(item.getDayDate(), dayDate))

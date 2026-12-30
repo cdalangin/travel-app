@@ -11,8 +11,10 @@ type User {
 type Mutation {
   createTrip(input: CreateTripInput!): Trip!
   updateTrip(id: ID!, input: CreateTripInput!): Trip!
-  deleteTrip(id: ID!): ID!    # returns the deleted trip's id
+  deleteTrip(id: ID!): ID!
   createTripItem(input: CreateTripItemInput!): TripItem!
+  updateTripItem(id: ID!, input: UpdateTripItemInput!): TripItem!
+  deleteTripItem(id: ID!): ID!
 }
 
 input CreateTripInput {
@@ -30,6 +32,14 @@ input CreateTripItemInput {
   startTime: String     # HH:mm or HH:mm:ss
   description: String
   dayDate: String       # yyyy-MM-dd, null = unscheduled
+}
+
+input UpdateTripItemInput {
+  title: String!
+  category: CategoryType!
+  startTime: String
+  description: String
+  dayDate: String
 }
 
 enum TripType {

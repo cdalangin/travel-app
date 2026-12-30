@@ -8,6 +8,9 @@ import "../lib/tripFragments";
 import { getDaysLeft } from "@/shared/Utilities";
 import TripItemSection from "../components/TripItemSection";
 import TripItemDialog from "../components/TripItemDialog";
+import EditTripItemDialog from "../components/EditTripItemDialog";
+import DeleteTripItemDialog from "../components/DeleteTripItemDialog";
+import type { TripItemFieldsFragment } from "../gql/graphql";
 import TripDialog from "../components/TripDialog";
 import DeleteTripDialog from "../components/DeleteTripDialog";
 
@@ -20,6 +23,8 @@ const TRIP_QUERY = graphql(`
 `);
 
 const tripItemDialogHandler = ReactDialog.createHandle<string>();
+const editTripItemDialogHandler = ReactDialog.createHandle<TripItemFieldsFragment>();
+const deleteTripItemDialogHandler = ReactDialog.createHandle<TripItemFieldsFragment>();
 const editTripDialogHandler = ReactDialog.createHandle<string>();
 const deleteTripDialogHandler = ReactDialog.createHandle<string>();
 
@@ -54,7 +59,12 @@ export default function TripPage() {
       <DialogTrigger handle={tripItemDialogHandler} className="fixed bottom-6 right-6 z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-sky-200 text-3xl shadow-lg hover:bg-sky-300 color-white">+</DialogTrigger>
       <TripItemDialog key={trip.id} handle={tripItemDialogHandler} trip={trip} />
 
+      <EditTripItemDialog handle={editTripItemDialogHandler} trip={trip} />
+      <DeleteTripItemDialog handle={deleteTripItemDialogHandler} />
+
       <TripItemSection
+        editHandler={editTripItemDialogHandler}
+        deleteHandler={deleteTripItemDialogHandler}
         tripItems={trip.items}
         start={trip.startDate}
         triggerHandler={tripItemDialogHandler}

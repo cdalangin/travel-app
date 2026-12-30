@@ -14,6 +14,7 @@ import com.travel.model.CreateTripInput;
 import com.travel.model.CreateTripItemInput;
 import com.travel.model.Trip;
 import com.travel.model.TripItem;
+import com.travel.model.UpdateTripItemInput;
 import com.travel.service.TripService;
 
 import lombok.RequiredArgsConstructor;
@@ -53,5 +54,17 @@ public class TripController {
     @MutationMapping
     public TripItem createTripItem(@Argument CreateTripItemInput input, @AuthenticationPrincipal Jwt jwt) {
         return tripService.createTripItem(jwt.getSubject(), input);
+    }
+
+    @MutationMapping
+    public TripItem updateTripItem(@Argument UUID id, @Argument UpdateTripItemInput input,
+            @AuthenticationPrincipal Jwt jwt) {
+        return tripService.updateTripItem(jwt.getSubject(), id, input);
+    }
+
+    @MutationMapping
+    public UUID deleteTripItem(@Argument UUID id, @AuthenticationPrincipal Jwt jwt) {
+        tripService.deleteTripItem(jwt.getSubject(), id);
+        return id;
     }
 }

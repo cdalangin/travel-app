@@ -54,4 +54,14 @@ public class TripItem {
         this.dayDate = dayDate;
         this.position = position;
     }
+
+    public void update(String title, CategoryType category, LocalTime startTime,
+            String description, LocalDate dayDate, int position) {
+        this.title = title;
+        this.category = category;
+        this.startTime = startTime;
+        this.description = description;
+        this.dayDate = dayDate;
+        this.position = position;
+    }
 }

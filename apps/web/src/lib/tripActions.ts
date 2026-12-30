@@ -15,12 +15,10 @@ const DELETE_TRIP = graphql(`
   }
 `)
 
-// the returned trip has an id, so Apollo updates the cached copy by itself
 export const useUpdateTrip = () => useMutation(UPDATE_TRIP)
 
 export const useDeleteTrip = () =>
   useMutation(DELETE_TRIP, {
-    // drop the trip from the cache so the home page lists don't show it
     update(cache, { data }) {
       if (!data) return
       cache.evict({ id: cache.identify({ __typename: 'Trip', id: data.deleteTrip }) })

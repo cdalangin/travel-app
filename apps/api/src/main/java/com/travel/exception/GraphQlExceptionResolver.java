@@ -8,7 +8,6 @@ import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import graphql.schema.DataFetchingEnvironment;
 
-/** Exposes validation messages; every other exception stays an opaque INTERNAL_ERROR. */
 @Component
 public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapter {
     @Override
