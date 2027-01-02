@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { MyTripsQuery } from '../gql/graphql'
 import { getDaysLeft } from '@/lib/utils'
+import { formatRoute } from '../lib/destinations'
 import { Card, CardDescription, CardHeader, CardTitle, Badge } from '@/components/ui'
 
 const UpcomingTrips = ({ trips }: UpcomingTripsProps) => {
@@ -17,6 +18,7 @@ const UpcomingTrips = ({ trips }: UpcomingTripsProps) => {
                                         <CardTitle>{trip.title}</CardTitle>
                                         <CardDescription>
                                             <Badge variant="secondary">{trip.type}</Badge>
+                                            <div>{formatRoute(trip.destinations)}</div>
                                             <div>{trip.startDate} - {trip.endDate}</div>
                                             <div>{getDaysLeft(trip.startDate)}</div>
                                             <div>{trip.budget}</div>

@@ -4,20 +4,28 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.travel.exception.InvalidInputException;
 import com.travel.model.CreateTripInput;
 import com.travel.model.CreateTripItemInput;
+import com.travel.model.DestinationInput;
 import com.travel.model.Trip;
+import com.travel.model.TripDestination;
 import com.travel.model.TripItem;
 import com.travel.model.UpdateTripItemInput;
+import com.travel.places.City;
+import com.travel.places.CitySearch;
 import com.travel.repository.TripItemRepo;
 import com.travel.repository.TripRepo;
 
@@ -28,25 +36,41 @@ import lombok.RequiredArgsConstructor;
 public class TripService {
     private static final int TITLE_MAX_LENGTH = 255;
     private static final int DESCRIPTION_MAX_LENGTH = 2000;
+    private static final int MAX_DESTINATIONS = 10;
 
     private final TripRepo tripRepo;
     private final TripItemRepo tripItemRepo;
+    private final CitySearch citySearch;
 
     /** Returns all trips for the given owner, with their trip items eagerly loaded. */
     @Transactional(readOnly = true)
     public List<Trip> getTripsWithItemsByOwnerId(String ownerId) {
-        return tripRepo.findWithItemsByOwnerId(ownerId);
+        List<Trip> trips = tripRepo.findWithItemsByOwnerId(ownerId);
+        trips.forEach(trip -> Hibernate.initialize(trip.getDestinations()));
+        return trips;
     }
 
     @Transactional(readOnly = true)
     public Optional<Trip> getTripForOwner(UUID id, String ownerId) {
-        return tripRepo.findByIdAndOwnerId(id, ownerId);
+        Optional<Trip> found = tripRepo.findByIdAndOwnerId(id, ownerId);
+        found.ifPresent(trip -> Hibernate.initialize(trip.getDestinations()));
+        return found;
+    }
+
+    @Transactional(readOnly = true)
+    public TripDestination getDestination(String ownerId, UUID tripId, UUID destinationId) {
+        return requireOwnedTrip(tripId, ownerId).getDestinations().stream()
+            .filter(destination -> destination.getId().equals(destinationId))
+            .findFirst()
+            .orElseThrow(() -> new InvalidInputException("Destination not found"));
     }
 
     @Transactional
     public Trip createTrip(String ownerId, CreateTripInput in) {
         TripDetails d = validate(in);
-        return tripRepo.save(new Trip(ownerId, d.title(), in.type(), d.startDate(), d.endDate(), d.budget()));
+        Trip trip = new Trip(ownerId, d.title(), in.type(), d.startDate(), d.endDate(), d.budget());
+        trip.replaceDestinations(toDestinations(trip, in.destinations(), d));
+        return tripRepo.save(trip);
     }
 
     @Transactional
@@ -60,13 +84,50 @@ public class TripService {
         if (strandsItems)
             throw new InvalidInputException("some itinerary items fall outside these dates");
 
+        List<TripDestination> destinations = toDestinations(trip, in.destinations(), d);
         trip.update(d.title(), in.type(), d.startDate(), d.endDate(), d.budget());
+        trip.replaceDestinations(destinations);
+        tripRepo.flush();
         return trip;
     }
 
     @Transactional
     public void deleteTrip(String ownerId, UUID id) {
         tripRepo.delete(requireOwnedTrip(id, ownerId));
+    }
+
+    private List<TripDestination> toDestinations(Trip trip, List<DestinationInput> inputs, TripDetails details) {
+        if (inputs == null || inputs.isEmpty())
+            throw new InvalidInputException("at least one destination is required");
+        if (inputs.size() > MAX_DESTINATIONS)
+            throw new InvalidInputException("a trip can have at most " + MAX_DESTINATIONS + " destinations");
+
+        Map<String, City> known = trip.getDestinations().stream().collect(Collectors.toMap(
+            TripDestination::getPlaceId,
+            d -> new City(d.getPlaceId(), d.getCity(), d.getCountry(), d.getCountryCode(),
+                d.getLatitude(), d.getLongitude()),
+            (first, second) -> first));
+
+        List<TripDestination> destinations = new ArrayList<>();
+        LocalDate previousDeparture = null;
+        for (DestinationInput input : inputs) {
+            LocalDate arrival = parseDate(input.arrivalDate(), "arrivalDate");
+            LocalDate departure = parseDate(input.departureDate(), "departureDate");
+            if (departure.isBefore(arrival))
+                throw new InvalidInputException("departureDate must be on or after arrivalDate");
+            if (arrival.isBefore(details.startDate()) || departure.isAfter(details.endDate()))
+                throw new InvalidInputException("destination dates must be within the trip");
+            if (previousDeparture != null && arrival.isBefore(previousDeparture))
+                throw new InvalidInputException("destinations can't overlap and must be in date order");
+            previousDeparture = departure;
+
+            City city = known.containsKey(input.placeId()) ? known.get(input.placeId())
+                : citySearch.lookup(input.placeId())
+                    .orElseThrow(() -> new InvalidInputException("Unknown destination"));
+            destinations.add(new TripDestination(trip, city.placeId(), city.city(), city.country(),
+                city.countryCode(), city.latitude(), city.longitude(), arrival, departure, destinations.size()));
+        }
+        return destinations;
     }
 
     private Trip requireOwnedTrip(UUID id, String ownerId) {

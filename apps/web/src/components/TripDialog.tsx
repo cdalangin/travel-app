@@ -8,6 +8,8 @@ import { graphql } from '../gql'
 import '../lib/tripFragments'
 import type { CreateTripInput, TripFieldsFragment, TripType } from '../gql/graphql';
 import { useUpdateTrip } from '../lib/tripActions';
+import { newDestination, resolveDates, validateDestinations, type DestinationValue } from '../lib/destinations';
+import DestinationFields from './DestinationFields';
 
 const CREATE_TRIP = graphql(`
   mutation CreateTrip($input: CreateTripInput!) {
@@ -15,7 +17,11 @@ const CREATE_TRIP = graphql(`
   }  
 `)
 const tripTypes = ["FRIENDS", "FAMILY", "SOLO", "WORK", "COUPLE", "OTHER"]
-const initialTripValues: TripValues = { title: "", type: null, startDate: undefined, endDate: undefined, budget: "" }
+const toDay = (date: Date | undefined) => date ? format(date, "yyyy-MM-dd") : ""
+
+const initialTripValues = (): TripValues => ({
+  title: "", type: null, startDate: undefined, endDate: undefined, budget: "", destinations: [newDestination()]
+})
 
 const fromTrip = (trip: TripFieldsFragment): TripValues => ({
   title: trip.title,
@@ -23,6 +29,12 @@ const fromTrip = (trip: TripFieldsFragment): TripValues => ({
   startDate: parseISO(trip.startDate),
   endDate: parseISO(trip.endDate),
   budget: trip.budget?.toString() ?? "",
+  destinations: trip.destinations.length === 0 ? [newDestination()] : trip.destinations.map((destination) =>
+    newDestination({
+      city: { placeId: destination.placeId, city: destination.city, country: destination.country },
+      arrival: destination.arrivalDate,
+      departure: destination.departureDate,
+    })),
 })
 
 // itinerary items that a new date range would leave outside the trip
@@ -47,6 +59,8 @@ const validateInput = (input: TripValues, trip?: TripFieldsFragment): Errors => 
       e.endDate = `${outside} itinerary ${outside === 1 ? "item falls" : "items fall"} outside these dates`
   }
   if (input.budget && Number(input.budget) < 0) e.budget = "Budget can't be negative"
+  const destinationError = validateDestinations(input.destinations, toDay(input.startDate), toDay(input.endDate))
+  if (destinationError) e.destinations = destinationError
 
   return e
 }
@@ -59,12 +73,17 @@ const toInput = (v: TripValues): CreateTripInput | null => {
     startDate: format(v.startDate, "yyyy-MM-dd"),
     endDate: format(v.endDate, "yyyy-MM-dd"),
     budget: v.budget ? Number(v.budget) : null,
+    destinations: resolveDates(v.destinations, toDay(v.startDate), toDay(v.endDate)).map((destination) => ({
+      placeId: destination.city!.placeId,
+      arrivalDate: destination.arrival,
+      departureDate: destination.departure,
+    })),
   }
 }
 
 // creates a trip, or edits one when `trip` is passed
 const TripDialog = ({ triggerHandler, trip }: TripDialogProps) => {
-  const startingValues = () => trip ? fromTrip(trip) : initialTripValues
+  const startingValues = () => trip ? fromTrip(trip) : initialTripValues()
   const [values, setValues] = useState<TripValues>(startingValues)
   const [errors, setErrors] = useState<Errors>({})
   const [createTrip, createState] = useMutation(CREATE_TRIP, {
@@ -116,7 +135,7 @@ const TripDialog = ({ triggerHandler, trip }: TripDialogProps) => {
 
   return (
     <Dialog handle={triggerHandler} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{trip ? "Edit Trip" : "New Trip"}</DialogTitle>
         </DialogHeader>
@@ -183,6 +202,14 @@ const TripDialog = ({ triggerHandler, trip }: TripDialogProps) => {
               {errors.endDate && <FieldError>{errors.endDate}</FieldError>}
             </Field>
 
+            <DestinationFields
+              destinations={values.destinations}
+              start={toDay(values.startDate)}
+              end={toDay(values.endDate)}
+              error={errors.destinations}
+              onChange={(destinations) => set("destinations", destinations)}
+            />
+
             <Field data-invalid={!!errors.budget}>
               <FieldLabel htmlFor="budget">Budget</FieldLabel>
               <Input
@@ -225,8 +252,9 @@ interface TripValues {
   startDate: Date | undefined;
   endDate: Date | undefined;
   budget?: string;
+  destinations: DestinationValue[];
 }
 
-type Errors = Partial<Record<"title" | "type" | "startDate" | "endDate" | "budget", string>>
+type Errors = Partial<Record<"title" | "type" | "startDate" | "endDate" | "budget" | "destinations", string>>
 
 export default TripDialog

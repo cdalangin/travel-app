@@ -18,3 +18,13 @@ management:
     web:
       exposure:
         include: health
+travel:
+  geoapify:
+    api-key: ${GEOAPIFY_API_KEY:}
+  duffel:
+    token: ${DUFFEL_ACCESS_TOKEN:}
+  liteapi:
+    key: ${LITEAPI_KEY:}
+  search:
+    flights: ${FLIGHT_SEARCH:fake}
+    hotels: ${HOTEL_SEARCH:fake}

@@ -13,12 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import com.travel.TestCities;
 import com.travel.exception.InvalidInputException;
 import com.travel.model.CategoryType;
 import com.travel.model.CreateTripInput;
@@ -30,6 +32,7 @@ import com.travel.repository.TripItemRepo;
 @SpringBootTest(properties =
     "spring.security.oauth2.resourceserver.jwt.issuer-uri=https://example.com/test-issuer")
 @Testcontainers
+@Import(TestCities.class)
 class TripUpdateDeleteTest {
 
     @Container
@@ -51,13 +54,14 @@ class TripUpdateDeleteTest {
     private UUID itemId;
 
     private static CreateTripInput input(String title, String start, String end) {
-        return new CreateTripInput(title, TripType.WORK, start, end, null);
+        return new CreateTripInput(title, TripType.WORK, start, end, null, TestCities.destinations(start, end));
     }
 
     @BeforeEach
     void createTripWithItem() {
         tripId = tripService.createTrip(OWNER,
-            new CreateTripInput("Test", TripType.SOLO, "2026-05-01", "2026-05-05", 100.0)).getId();
+            new CreateTripInput("Test", TripType.SOLO, "2026-05-01", "2026-05-05", 100.0,
+                TestCities.destinations("2026-05-01", "2026-05-05"))).getId();
         itemId = tripService.createTripItem(OWNER, new CreateTripItemInput(
             tripId, "a", CategoryType.FOOD, null, null, "2026-05-03")).getId();
     }

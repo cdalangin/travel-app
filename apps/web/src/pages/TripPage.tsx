@@ -5,6 +5,7 @@ import { Dialog as ReactDialog } from "@base-ui/react/dialog";
 import { graphql } from "../gql";
 import { DialogTrigger, Badge, Button } from "@/components/ui";
 import "../lib/tripFragments";
+import { formatRoute } from "../lib/destinations";
 import { getDaysLeft } from "@/lib/utils";
 import TripItemSection from "../components/TripItemSection";
 import TripItemDialog from "../components/TripItemDialog";
@@ -13,6 +14,8 @@ import DeleteTripItemDialog from "../components/DeleteTripItemDialog";
 import type { TripItemFieldsFragment } from "../gql/graphql";
 import TripDialog from "../components/TripDialog";
 import DeleteTripDialog from "../components/DeleteTripDialog";
+import FlightSearch from "../components/FlightSearch";
+import HotelSearch from "../components/HotelSearch";
 
 const TRIP_QUERY = graphql(`
   query Trip($id: ID!) {
@@ -45,6 +48,7 @@ export default function TripPage() {
       <Link to="/" className="">← All trips</Link>
       <div>
         <h2>{trip.title}</h2>
+        <p>{formatRoute(trip.destinations, true)}</p>
         <p>{trip.startDate} – {trip.endDate}</p>
         <p>{trip.budget != null && ` · Budget ${trip.budget}`}</p>
         <Badge>{trip.type}</Badge>
@@ -70,6 +74,18 @@ export default function TripPage() {
         triggerHandler={tripItemDialogHandler}
         end={trip.endDate}
       />
+
+      <FlightSearch key={`flights-${trip.id}`} start={trip.startDate} />
+      <div className="flex flex-col gap-3">
+        <h3>Hotels</h3>
+        {trip.destinations.map((destination) => (
+          <HotelSearch
+            key={`${destination.id}-${destination.arrivalDate}-${destination.departureDate}`}
+            tripId={trip.id}
+            destination={destination}
+          />
+        ))}
+      </div>
     </section>
   );
 }

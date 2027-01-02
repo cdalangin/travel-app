@@ -11,6 +11,27 @@ export interface Item {
   position: number
 }
 
+export interface Destination {
+  __typename: 'Destination'
+  id: string
+  placeId: string
+  city: string
+  country: string
+  arrivalDate: string
+  departureDate: string
+}
+
+const cities = [
+  { __typename: 'City', placeId: 'tokyo', city: 'Tokyo', country: 'Japan' },
+  { __typename: 'City', placeId: 'kyoto', city: 'Kyoto', country: 'Japan' },
+  { __typename: 'City', placeId: 'berlin', city: 'Berlin', country: 'Germany' },
+]
+
+const destination = (id: string, placeId: string, arrivalDate: string, departureDate: string): Destination => {
+  const { city, country } = cities.find((c) => c.placeId === placeId)!
+  return { __typename: 'Destination', id, placeId, city, country, arrivalDate, departureDate }
+}
+
 export interface Trip {
   __typename: 'Trip'
   id: string
@@ -20,6 +41,7 @@ export interface Trip {
   endDate: string
   budget: number | null
   items: Item[]
+  destinations: Destination[]
 }
 
 const item = (id: string, title: string, dayDate: string | null, startTime: string | null, position = 0): Item => ({
@@ -30,6 +52,7 @@ const seedTrips = (): Trip[] => [
   {
     __typename: 'Trip', id: 't1', title: 'Tokyo Food Tour', type: 'FRIENDS',
     startDate: '2026-05-01', endDate: '2026-05-03', budget: 3200,
+    destinations: [destination('d1', 'tokyo', '2026-05-01', '2026-05-03')],
     items: [
       item('i1', 'Untimed walk', '2026-05-01', null),
       item('i2', 'Ramen dinner', '2026-05-01', '19:00', 1),
@@ -40,6 +63,7 @@ const seedTrips = (): Trip[] => [
   {
     __typename: 'Trip', id: 't2', title: 'Old Berlin Trip', type: 'WORK',
     startDate: '2026-01-10', endDate: '2026-01-12', budget: null, items: [],
+    destinations: [destination('d2', 'berlin', '2026-01-10', '2026-01-12')],
   },
 ]
 
@@ -54,9 +78,11 @@ interface Input {
   startTime: string | null
   description: string | null
   dayDate: string | null
+  destinations: { placeId: string; arrivalDate: string; departureDate: string }[]
+  query: string
 }
 
-type Variables = { id: string; input: Input }
+type Variables = { id: string; input: Input; query: string }
 
 export class FakeApi {
   trips = seedTrips()
@@ -93,22 +119,41 @@ export class FakeApi {
     return route.fulfill({ json: { data: this.resolve(operationName, variables) } })
   }
 
-  private resolve(operation: string, { id, input }: Variables) {
+  private toDestinations(inputs: Input['destinations']) {
+    return inputs.map((i) => destination(`d${this.nextId++}`, i.placeId, i.arrivalDate, i.departureDate))
+  }
+
+  private resolve(operation: string, { id, input, query }: Variables) {
     const trip = (tripId: string) => this.trips.find((t) => t.id === tripId) ?? null
     const owner = (itemId: string) => this.trips.find((t) => t.items.some((i) => i.id === itemId))!
 
     switch (operation) {
+      case 'CitySearch':
+        return { citySearch: cities.filter((c) => c.city.toLowerCase().startsWith(query.toLowerCase())) }
+      case 'FlightSearch':
+        return { flightSearch: [{
+          __typename: 'FlightOffer', airline: 'Test Air', flightNumber: 'TA101',
+          departure: '2026-05-01T07:15:00', arrival: '2026-05-02T11:15:00', stops: 0, totalPrice: 1886, currency: 'USD',
+        }] }
+      case 'HotelSearch':
+        return { hotelSearch: [{
+          __typename: 'HotelOffer', name: 'Sample Shinjuku Inn', stars: 3, rating: 8.1, rooms: 1,
+          totalPrice: 280, currency: 'USD',
+        }] }
       case 'MyTrips':
         return { myTrips: this.trips }
       case 'Trip':
         return { trip: trip(id) }
       case 'CreateTrip': {
-        const created: Trip = { __typename: 'Trip', id: `t${this.nextId++}`, items: [], ...input }
+        const created: Trip = {
+          ...input, __typename: 'Trip', id: `t${this.nextId++}`, items: [],
+          destinations: this.toDestinations(input.destinations),
+        }
         this.trips.push(created)
         return { createTrip: created }
       }
       case 'UpdateTrip':
-        return { updateTrip: Object.assign(trip(id)!, input) }
+        return { updateTrip: Object.assign(trip(id)!, input, { destinations: this.toDestinations(input.destinations) }) }
       case 'DeleteTrip':
         this.trips = this.trips.filter((t) => t.id !== id)
         return { deleteTrip: id }

@@ -2,6 +2,9 @@ type Query {
   user: User!
   myTrips: [Trip!]!
   trip(id: ID!): Trip
+  citySearch(query: String!): [City!]!
+  flightSearch(origin: String!, destination: String!, date: String!, travelers: Int!): [FlightOffer!]!
+  hotelSearch(tripId: ID!, destinationId: ID!, guests: Int!): [HotelOffer!]!
 }
 
 type User {
@@ -23,6 +26,13 @@ input CreateTripInput {
   startDate: String!   # yyyy-MM-dd
   endDate: String!
   budget: Float
+  destinations: [DestinationInput!]!
+}
+
+input DestinationInput {
+  placeId: String!
+  arrivalDate: String!
+  departureDate: String!
 }
 
 input CreateTripItemInput {
@@ -68,6 +78,56 @@ type Trip {
   endDate: String!
   budget: Float
   items: [TripItem!]!
+  destinations: [Destination!]!
+}
+
+type Destination {
+  id: ID!
+  placeId: String!
+  city: String!
+  country: String!
+  countryCode: String!
+  latitude: Float!
+  longitude: Float!
+  arrivalDate: String!
+  departureDate: String!
+}
+
+type City {
+  placeId: String!
+  city: String!
+  country: String!
+  countryCode: String!
+  latitude: Float!
+  longitude: Float!
+}
+
+type FlightOffer {
+  airline: String!
+  flightNumber: String!
+  origin: String!
+  destination: String!
+  departure: String!
+  arrival: String!
+  durationMinutes: Int!
+  stops: Int!
+  totalPrice: Float!
+  currency: String!
+}
+
+type HotelOffer {
+  name: String!
+  city: String!
+  countryCode: String!
+  stars: Int!
+  rating: Float!
+  latitude: Float!
+  longitude: Float!
+  checkIn: String!
+  checkOut: String!
+  rooms: Int!
+  totalPrice: Float!
+  currency: String!
 }
 
 type TripItem {

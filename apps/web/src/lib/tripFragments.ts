@@ -11,6 +11,7 @@ export const TRIP_FIELDS = graphql(`
     endDate
     budget
     items { ...TripItemFields }
+    destinations { id placeId city country arrivalDate departureDate }
   }
 `)
 

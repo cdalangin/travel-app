@@ -9,3 +9,6 @@ export function getDaysLeft(startDate: string): string {
   const unit = count === 1 ? 'day' : 'days'
   return `${count} ${unit} ${days > 0 ? 'left' : 'ago'}`
 }
+
+export const formatPrice = (amount: number, currency: string) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount)
