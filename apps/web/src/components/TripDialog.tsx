@@ -7,9 +7,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, Combobox, ComboboxCon
 import { graphql } from '../gql'
 import '../lib/tripFragments'
 import type { CreateTripInput, TripFieldsFragment, TripType } from '../gql/graphql';
-import { useUpdateTrip } from '../lib/tripActions';
-import { newDestination, resolveDates, validateDestinations, type DestinationValue } from '../lib/destinations';
+import { useUpdateTrip } from '@/lib/tripActions';
+import { newDestination, resolveDates, validateDestinations, type DestinationValue } from '@/lib/destinations';
 import DestinationFields from './DestinationFields';
+import ErrorAlert from "./ErrorAlert"
+import { allowedDays } from "@/lib/tripItemForm"
 
 const CREATE_TRIP = graphql(`
   mutation CreateTrip($input: CreateTripInput!) {
@@ -41,7 +43,10 @@ const fromTrip = (trip: TripFieldsFragment): TripValues => ({
 const countItemsOutside = (trip: TripFieldsFragment, startDate: Date, endDate: Date) => {
   const start = format(startDate, "yyyy-MM-dd")
   const end = format(endDate, "yyyy-MM-dd")
-  return trip.items.filter(({ dayDate }) => dayDate && (dayDate < start || dayDate > end)).length
+  return trip.items.filter(({ category, dayDate }) => {
+    const { first, last } = allowedDays({ startDate: start, endDate: end }, category)
+    return dayDate && (dayDate < first || dayDate > last)
+  }).length
 }
 
 const validateInput = (input: TripValues, trip?: TripFieldsFragment): Errors => {
@@ -224,7 +229,7 @@ const TripDialog = ({ triggerHandler, trip }: TripDialogProps) => {
               {errors.budget && <FieldError>{errors.budget}</FieldError>}
             </Field>
 
-            {error && <FieldError>{error.message}</FieldError>}
+            {error && <ErrorAlert message={error.message} />}
 
             <Field orientation="horizontal">
               <Button type="button" variant="outline" onClick={resetForm}>

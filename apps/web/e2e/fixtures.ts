@@ -9,6 +9,10 @@ export interface Item {
   description: string | null
   dayDate: string | null
   position: number
+  endTime: string | null
+  endDate: string | null
+  cost: number | null
+  sourceKey: string | null
 }
 
 export interface Destination {
@@ -46,6 +50,7 @@ export interface Trip {
 
 const item = (id: string, title: string, dayDate: string | null, startTime: string | null, position = 0): Item => ({
   __typename: 'TripItem', id, title, category: 'ACTIVITY', startTime, description: null, dayDate, position,
+  endTime: null, endDate: null, cost: null, sourceKey: null,
 })
 
 const seedTrips = (): Trip[] => [
@@ -78,6 +83,9 @@ interface Input {
   startTime: string | null
   description: string | null
   dayDate: string | null
+  endTime: string | null
+  cost: number | null
+  sourceKey: string | null
   destinations: { placeId: string; arrivalDate: string; departureDate: string }[]
   query: string
 }
@@ -132,13 +140,14 @@ export class FakeApi {
         return { citySearch: cities.filter((c) => c.city.toLowerCase().startsWith(query.toLowerCase())) }
       case 'FlightSearch':
         return { flightSearch: [{
-          __typename: 'FlightOffer', airline: 'Test Air', flightNumber: 'TA101',
+          __typename: 'FlightOffer', airline: 'Test Air', flightNumber: 'TA101', origin: 'JFK', destination: 'HND',
+          durationMinutes: 840,
           departure: '2026-05-01T07:15:00', arrival: '2026-05-02T11:15:00', stops: 0, totalPrice: 1886, currency: 'USD',
         }] }
       case 'HotelSearch':
         return { hotelSearch: [{
           __typename: 'HotelOffer', name: 'Sample Shinjuku Inn', stars: 3, rating: 8.1, rooms: 1,
-          totalPrice: 280, currency: 'USD',
+          totalPrice: 280, currency: 'USD', checkInTime: '15:00',
         }] }
       case 'MyTrips':
         return { myTrips: this.trips }
@@ -159,7 +168,7 @@ export class FakeApi {
         return { deleteTrip: id }
       case 'CreateTripItem': {
         const { tripId, ...details } = input
-        const created: Item = { __typename: 'TripItem', id: `i${this.nextId++}`, position: 99, ...details }
+        const created: Item = { __typename: 'TripItem', id: `i${this.nextId++}`, position: 99, ...details, sourceKey: details.sourceKey ?? null }
         trip(tripId)!.items.push(created)
         return { createTripItem: created }
       }

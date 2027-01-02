@@ -36,6 +36,9 @@ test('keeps the delete dialog open when deleting the trip fails', async ({ page,
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect(dialog.getByText('Trip not found')).toBeVisible()
+  await page.getByRole('button', { name: 'Dismiss error' }).click()
+  await expect(page.getByText('Trip not found')).toHaveCount(0)
+  await expect(dialog).toBeVisible()
   await expect(page).toHaveURL('/trips/t1')
 })
 
@@ -59,7 +62,6 @@ test('adds a second city with its own dates', async ({ page, api }) => {
 
   await expect(dialog).toBeHidden()
   await expect(page.getByText('Tokyo → Kyoto')).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Destinations' }).getByRole('listitem')).toHaveCount(2)
   expect(api.callsTo('UpdateTrip')[0].variables.input.destinations).toEqual([
     { placeId: 'tokyo', arrivalDate: '2026-05-01', departureDate: '2026-05-02' },
     { placeId: 'kyoto', arrivalDate: '2026-05-02', departureDate: '2026-05-03' },
@@ -67,7 +69,8 @@ test('adds a second city with its own dates', async ({ page, api }) => {
 })
 
 test('searches for flights', async ({ page, api }) => {
-  const flights = page.getByRole('region', { name: 'Flights' })
+  await page.getByRole('button', { name: 'Find Flights' }).click()
+  const flights = page.getByRole('dialog', { name: 'Find flights' })
   await flights.getByLabel('From').fill('jfk')
   await flights.getByLabel('To').fill('hnd')
   await flights.getByRole('button', { name: 'Find flights' }).click()
@@ -79,7 +82,8 @@ test('searches for flights', async ({ page, api }) => {
 })
 
 test('searches for hotels in a destination', async ({ page, api }) => {
-  const hotels = page.getByRole('region', { name: 'Hotels in Tokyo' })
+  await page.getByRole('button', { name: 'Find Accommodation' }).click()
+  const hotels = page.getByRole('dialog', { name: 'Find accommodation' }).getByRole('region', { name: 'Hotels in Tokyo' })
   await hotels.getByRole('button', { name: 'Find hotels' }).click()
 
   await expect(hotels.getByRole('listitem')).toContainText('Sample Shinjuku Inn')

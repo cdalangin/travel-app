@@ -5,7 +5,7 @@ import {
 
 import type { TripItemFieldsFragment } from '../gql/graphql'
 import { useUpdateTripItem } from "./tripItemActions";
-import { UNSCHEDULED } from "./tripItems";
+import { endDayOffset, shiftDay, UNSCHEDULED } from "./tripItems";
 
 export const useTripItemDrag = (tripItems: TripItemFieldsFragment[]) => {
   const [draggedItem, setDraggedItem] = useState<TripItemFieldsFragment | null>(null);
@@ -30,15 +30,16 @@ export const useTripItemDrag = (tripItems: TripItemFieldsFragment[]) => {
     const dayDate = over.id === UNSCHEDULED ? null : String(over.id);
     if (dayDate === (item.dayDate ?? null)) return;
 
-    const { title, category, startTime, description } = item;
+    const { title, category, startTime, description, endTime, cost } = item;
+    const endDate = dayDate && item.endDate ? shiftDay(dayDate, endDayOffset(item)) : null;
     const position = 1 + Math.max(-1, ...tripItems
       .filter((other) => (other.dayDate ?? null) === dayDate)
       .map((other) => other.position));
 
     try {
       await updateTripItem({
-        variables: { id: item.id, input: { title, category, startTime, description, dayDate } },
-        optimisticResponse: { updateTripItem: { ...item, dayDate, position } },
+        variables: { id: item.id, input: { title, category, startTime, description, dayDate, endTime, endDate, cost } },
+        optimisticResponse: { updateTripItem: { ...item, dayDate, endDate, position } },
       });
     } catch {
       return;

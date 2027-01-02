@@ -53,7 +53,8 @@ class TripItemCreationTest {
 
     private TripItem add(String owner, String title, String time, String description, String day) {
         return tripService.createTripItem(owner,
-            new CreateTripItemInput(tripId, title, CategoryType.FOOD, time, description, day));
+            new CreateTripItemInput(tripId, title, CategoryType.FOOD, time, description, day,
+                null, null, null, null));
     }
 
     @Test

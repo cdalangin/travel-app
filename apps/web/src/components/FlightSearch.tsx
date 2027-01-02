@@ -1,38 +1,42 @@
-import { useState, type FormEvent } from "react"
+import type { FormEvent } from "react"
 import { useQuery } from "@apollo/client/react"
 
 import { Button, Input, Label } from "@/components/ui"
 import { graphql } from "../gql"
+import type { TripFieldsFragment } from "../gql/graphql"
+import { flightSourceKey, flightToItem } from "@/lib/searchItems"
+import { shiftDay, TRANSPORT_MARGIN_DAYS } from "@/lib/tripItems"
+import AddToTripButton from "./AddToTripButton"
 import { formatPrice } from "@/lib/utils"
+import ErrorAlert from "./ErrorAlert"
 
 const FLIGHT_SEARCH = graphql(`
   query FlightSearch($origin: String!, $destination: String!, $date: String!, $travelers: Int!) {
     flightSearch(origin: $origin, destination: $destination, date: $date, travelers: $travelers) {
-      airline flightNumber departure arrival stops totalPrice currency
+      airline flightNumber origin destination departure arrival durationMinutes stops totalPrice currency
     }
   }
 `)
 
 const formatTime = (value: string) => value.slice(0, 16).replace("T", " ")
 
-const FlightSearch = ({ start }: { start: string }) => {
-  const [form, setForm] = useState({ origin: "", destination: "", date: start, travelers: "1" })
-  const [searched, setSearched] = useState<typeof form | null>(null)
-  const { data, loading, error } = useQuery(FLIGHT_SEARCH, {
+const FlightSearch = ({ trip, state, onChange }: FlightSearchProps) => {
+  const { form, searched } = state
+  const { data, loading, error, refetch } = useQuery(FLIGHT_SEARCH, {
     variables: { ...searched!, travelers: Number(searched?.travelers) },
     skip: !searched,
   })
 
-  const set = (changes: Partial<typeof form>) => setForm({ ...form, ...changes })
+  const set = (changes: Partial<FlightForm>) => onChange({ searched, form: { ...form, ...changes } })
 
   const search = (e: FormEvent) => {
     e.preventDefault()
-    setSearched(form)
+    if (error) void refetch().catch(() => {})
+    onChange({ form, searched: form })
   }
 
   return (
     <section aria-label="Flights" className="flex flex-col gap-2">
-      <h3>Flights</h3>
       <form onSubmit={search} className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
           <Label htmlFor="flight-origin">From</Label>
@@ -46,7 +50,8 @@ const FlightSearch = ({ start }: { start: string }) => {
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="flight-date">Date</Label>
-          <Input id="flight-date" type="date" required value={form.date} onChange={(e) => set({ date: e.target.value })} />
+          <Input id="flight-date" type="date" required value={form.date}
+            min={shiftDay(trip.startDate, -TRANSPORT_MARGIN_DAYS)} max={shiftDay(trip.endDate, TRANSPORT_MARGIN_DAYS)} onChange={(e) => set({ date: e.target.value })} />
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="flight-travelers">Travelers</Label>
@@ -56,17 +61,40 @@ const FlightSearch = ({ start }: { start: string }) => {
         <Button type="submit" variant="outline">Find flights</Button>
       </form>
       {loading && <p>Searching...</p>}
-      {error && <p className="text-sm text-destructive">{error.message}</p>}
+      {error && <ErrorAlert message={error.message} />}
       {data?.flightSearch.length === 0 && <p>No flights found. Test data only covers some routes.</p>}
       <ul>
         {data?.flightSearch.map((flight) => (
-          <li key={flight.flightNumber}>
-            {flight.airline} {flight.flightNumber} · {formatTime(flight.departure)} → {formatTime(flight.arrival)} · {flight.stops === 0 ? "nonstop" : `${flight.stops} stop`} · {formatPrice(flight.totalPrice, flight.currency)}
+          <li key={flight.flightNumber} className="flex flex-col gap-1 py-1">
+            <span>{flight.airline} {flight.flightNumber} · {formatTime(flight.departure)} → {formatTime(flight.arrival)} · {flight.stops === 0 ? "nonstop" : `${flight.stops} stop`} · {formatPrice(flight.totalPrice, flight.currency)}</span>
+            <AddToTripButton
+              name={flight.flightNumber}
+              input={flightToItem(flight, trip.id, Number(searched!.travelers))}
+              added={trip.items.some((item) => item.sourceKey === flightSourceKey(flight))}
+            />
           </li>
         ))}
       </ul>
     </section>
   )
+}
+
+interface FlightForm {
+  origin: string;
+  destination: string;
+  date: string;
+  travelers: string;
+}
+
+export interface FlightSearchState {
+  form: FlightForm;
+  searched: FlightForm | null;
+}
+
+interface FlightSearchProps {
+  trip: TripFieldsFragment;
+  state: FlightSearchState;
+  onChange: (state: FlightSearchState) => void;
 }
 
 export default FlightSearch

@@ -63,11 +63,12 @@ class TripItemUpdateDeleteTest {
 
     private UUID add(String title, String day) {
         return tripService.createTripItem(OWNER,
-            new CreateTripItemInput(tripId, title, CategoryType.FOOD, "09:00", "notes", day)).getId();
+            new CreateTripItemInput(tripId, title, CategoryType.FOOD, "09:00", "notes", day,
+                null, null, null, null)).getId();
     }
 
     private static UpdateTripItemInput input(String title, String day) {
-        return new UpdateTripItemInput(title, CategoryType.ACTIVITY, null, "  ", day);
+        return new UpdateTripItemInput(title, CategoryType.ACTIVITY, null, "  ", day, null, null, null);
     }
 
     private List<TripItem> items() {

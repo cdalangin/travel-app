@@ -1,71 +1,73 @@
 import { format, parseISO } from "date-fns";
 
-import * as UI from "@/components/ui";
+import { Button, Calendar, Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList, Field, FieldError, FieldLabel, Input, Popover, PopoverContent, PopoverTrigger, Textarea } from "@/components/ui";
 import type { CategoryType, TripFieldsFragment } from "../gql/graphql";
 import {
-  DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH, type TripItemErrors, type TripItemValues,
+  allowedDays, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH, type TripItemErrors, type TripItemValues,
 } from "../lib/tripItemForm";
+import { MAX_END_DAY_OFFSET } from "@/lib/tripItems";
 
 const tripItemTypes = ["ACTIVITY", "FOOD", "LODGING", "OTHER", "TRANSPORT"]
 
 const TripItemFields = ({ values, errors, set, trip, showDate, allowUnscheduled }: TripItemFieldsProps) => {
   const selectedDate = values.date ?? parseISO(trip.startDate)
+  const { first, last } = allowedDays(trip, values.category)
 
   return (
     <>
       {/* Item Name */}
-      <UI.Field data-invalid={!!errors.title}>
-        <UI.FieldLabel htmlFor="trip-item-name">Trip Item Name</UI.FieldLabel>
-        <UI.Input
+      <Field data-invalid={!!errors.title}>
+        <FieldLabel htmlFor="trip-item-name">Trip Item Name</FieldLabel>
+        <Input
           id="trip-item-name"
           placeholder="Trip Item Name"
           maxLength={NAME_MAX_LENGTH}
           value={values.title}
           onChange={(e) => set("title", e.target.value)}
         />
-        {errors.title && <UI.FieldError>{errors.title}</UI.FieldError>}
-      </UI.Field>
+        {errors.title && <FieldError>{errors.title}</FieldError>}
+      </Field>
 
       {/* Category */}
-      <UI.Field data-invalid={!!errors.category}>
-        <UI.FieldLabel htmlFor="trip-type">Category</UI.FieldLabel>
-        <UI.Combobox
+      <Field data-invalid={!!errors.category}>
+        <FieldLabel htmlFor="trip-type">Category</FieldLabel>
+        <Combobox
           id="trip-type"
           items={tripItemTypes}
           itemToStringValue={(type: string) => type}
           value={values.category}
           onValueChange={t => set("category", t as CategoryType | null)}
         >
-          <UI.ComboboxInput placeholder="Select" />
-          <UI.ComboboxContent>
-            <UI.ComboboxList>
+          <ComboboxInput placeholder="Select" />
+          <ComboboxContent>
+            <ComboboxList>
               {(type: string) => (
-                <UI.ComboboxItem key={type} value={type}>
+                <ComboboxItem key={type} value={type}>
                   {type}
-                </UI.ComboboxItem>
+                </ComboboxItem>
               )}
-            </UI.ComboboxList>
-          </UI.ComboboxContent>
-        </UI.Combobox>
-        {errors.category && <UI.FieldError>{errors.category}</UI.FieldError>}
-      </UI.Field>
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+        {errors.category && <FieldError>{errors.category}</FieldError>}
+      </Field>
 
       {/* Date picker */}
       {showDate &&
-        (<UI.Field className="mx-auto w-44" data-invalid={!!errors.date}>
-          <UI.FieldLabel htmlFor="trip-item-date">Date</UI.FieldLabel>
-          <UI.Popover>
-            <UI.PopoverTrigger render={<UI.Button variant="outline" id="trip-item-date" disabled={values.unscheduled} className="justify-start font-normal">{format(selectedDate, "PPP")}</UI.Button>} />
-            <UI.PopoverContent className="w-auto p-0" align="start">
-              <UI.Calendar
+        (<Field className="mx-auto w-44" data-invalid={!!errors.date}>
+          <FieldLabel htmlFor="trip-item-date">Date</FieldLabel>
+          <Popover>
+            <PopoverTrigger render={<Button variant="outline" id="trip-item-date" disabled={values.unscheduled} className="justify-start font-normal">{format(selectedDate, "PPP")}</Button>} />
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
                 mode="single"
                 selected={selectedDate}
                 onSelect={d => set("date", d)}
-                disabled={[{ before: parseISO(trip.startDate) }, { after: parseISO(trip.endDate) }]}
+                disabled={[{ before: parseISO(first) }, { after: parseISO(last) }]}
                 defaultMonth={parseISO(trip.startDate)}
               />
-            </UI.PopoverContent>
-          </UI.Popover>
+            </PopoverContent>
+          </Popover>
           {allowUnscheduled && (
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -76,14 +78,14 @@ const TripItemFields = ({ values, errors, set, trip, showDate, allowUnscheduled 
               Unscheduled
             </label>
           )}
-          {errors.date && <UI.FieldError>{errors.date}</UI.FieldError>}
-        </UI.Field>)
+          {errors.date && <FieldError>{errors.date}</FieldError>}
+        </Field>)
       }
 
       {/* Time */}
-      <UI.Field className="w-32">
-        <UI.FieldLabel htmlFor="trip-item-time">Time</UI.FieldLabel>
-        <UI.Input
+      <Field className="w-32">
+        <FieldLabel htmlFor="trip-item-time">Start time</FieldLabel>
+        <Input
           type="time"
           id="trip-item-time"
           step="1"
@@ -91,12 +93,56 @@ const TripItemFields = ({ values, errors, set, trip, showDate, allowUnscheduled 
           onChange={(e) => set("time", e.target.value)}
           className="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
         />
-      </UI.Field>
+      </Field>
+
+      <Field className="w-32" data-invalid={!!errors.endTime}>
+        <FieldLabel htmlFor="trip-item-end-time">End time</FieldLabel>
+        <Input
+          type="time"
+          id="trip-item-end-time"
+          step="1"
+          value={values.endTime}
+          onChange={(e) => set("endTime", e.target.value)}
+          className="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+        />
+        {errors.endTime && <FieldError>{errors.endTime}</FieldError>}
+      </Field>
+
+      {values.endTime && (
+        <Field className="w-40">
+          <FieldLabel htmlFor="trip-item-ends">Ends</FieldLabel>
+          <select
+            id="trip-item-ends"
+            className="h-9 rounded-md border bg-background px-2 text-sm"
+            value={values.endsAfter}
+            onChange={(e) => set("endsAfter", Number(e.target.value))}
+          >
+            {Array.from({ length: MAX_END_DAY_OFFSET + 1 }, (_, days) => (
+              <option key={days} value={days}>
+                {days === 0 ? "Same day" : `${days} ${days === 1 ? "day" : "days"} later`}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+
+      <Field className="w-40" data-invalid={!!errors.cost}>
+        <FieldLabel htmlFor="trip-item-cost">Cost (USD)</FieldLabel>
+        <Input
+          type="number"
+          id="trip-item-cost"
+          min="0"
+          step="0.01"
+          value={values.cost}
+          onChange={(e) => set("cost", e.target.value)}
+        />
+        {errors.cost && <FieldError>{errors.cost}</FieldError>}
+      </Field>
 
       {/* Description */}
-      <UI.Field data-invalid={!!errors.description}>
-        <UI.FieldLabel htmlFor="trip-item-description">Trip Item Description</UI.FieldLabel>
-        <UI.Textarea
+      <Field data-invalid={!!errors.description}>
+        <FieldLabel htmlFor="trip-item-description">Trip Item Description</FieldLabel>
+        <Textarea
           id="trip-item-description"
           placeholder="Description"
           className="max-h-48"
@@ -104,8 +150,8 @@ const TripItemFields = ({ values, errors, set, trip, showDate, allowUnscheduled 
           value={values.description}
           onChange={(e) => set("description", e.target.value)}
         />
-        {errors.description && <UI.FieldError>{errors.description}</UI.FieldError>}
-      </UI.Field>
+        {errors.description && <FieldError>{errors.description}</FieldError>}
+      </Field>
     </>
   )
 }

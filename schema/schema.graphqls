@@ -42,6 +42,10 @@ input CreateTripItemInput {
   startTime: String     # HH:mm or HH:mm:ss
   description: String
   dayDate: String       # yyyy-MM-dd, null = unscheduled
+  endTime: String
+  endDate: String       # yyyy-MM-dd, null = same day as dayDate
+  cost: Float
+  sourceKey: String     # identifies the search result an item was added from
 }
 
 input UpdateTripItemInput {
@@ -50,6 +54,9 @@ input UpdateTripItemInput {
   startTime: String
   description: String
   dayDate: String
+  endTime: String
+  endDate: String
+  cost: Float
 }
 
 enum TripType {
@@ -126,6 +133,7 @@ type HotelOffer {
   checkIn: String!
   checkOut: String!
   rooms: Int!
+  checkInTime: String!
   totalPrice: Float!
   currency: String!
 }
@@ -138,4 +146,8 @@ type TripItem {
   description: String
   dayDate: String
   position: Int!
+  endTime: String
+  endDate: String
+  cost: Float
+  sourceKey: String
 }

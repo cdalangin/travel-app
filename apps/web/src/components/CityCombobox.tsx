@@ -3,7 +3,8 @@ import { useQuery } from "@apollo/client/react"
 
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui"
 import { graphql } from "../gql"
-import type { CityValue } from "../lib/destinations"
+import type { CityValue } from "@/lib/destinations"
+import ErrorAlert from "./ErrorAlert"
 
 const CITY_SEARCH = graphql(`
   query CitySearch($query: String!) {
@@ -55,7 +56,7 @@ const CityCombobox = ({ id, label, value, onChange }: CityComboboxProps) => {
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-      {error && <p className="text-sm text-destructive">{error.message}</p>}
+      {error && <ErrorAlert message={error.message} />}
     </>
   )
 }

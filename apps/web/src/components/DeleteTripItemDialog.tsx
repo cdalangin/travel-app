@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Dialog as ReactDialog } from "@base-ui/react/dialog";
 
-import * as UI from "@/components/ui";
+import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui";
 import type { TripItemFieldsFragment } from "../gql/graphql";
-import { useDeleteTripItem } from "../lib/tripItemActions";
+import { useDeleteTripItem } from "@/lib/tripItemActions";
+import ErrorAlert from "./ErrorAlert"
 
 const DeleteTripItemDialog = ({ handle, tripId }: DeleteTripItemDialogProps) => {
   const [deleteTripItem] = useDeleteTripItem(tripId)
@@ -25,32 +26,32 @@ const DeleteTripItemDialog = ({ handle, tripId }: DeleteTripItemDialogProps) => 
 
   return (
     <>
-      {errorMessage && <UI.FieldError>{errorMessage}</UI.FieldError>}
-      <UI.Dialog handle={handle}>
+      {errorMessage && <ErrorAlert message={errorMessage} />}
+      <Dialog handle={handle}>
         {({ payload }) => {
           const item = payload as TripItemFieldsFragment | undefined
           return (
-            <UI.DialogContent>
+            <DialogContent>
               {item && (
                 <>
-                  <UI.DialogHeader>
-                    <UI.DialogTitle>Delete {item.title}?</UI.DialogTitle>
-                    <UI.DialogDescription>
+                  <DialogHeader>
+                    <DialogTitle>Delete {item.title}?</DialogTitle>
+                    <DialogDescription>
                       This removes the item from your itinerary. This can't be undone.
-                    </UI.DialogDescription>
-                  </UI.DialogHeader>
-                  <UI.DialogFooter>
-                    <UI.DialogClose render={<UI.Button variant="outline">Cancel</UI.Button>} />
-                    <UI.Button variant="destructive" onClick={() => onDelete(item)}>
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <DialogClose render={<Button variant="outline">Cancel</Button>} />
+                    <Button variant="destructive" onClick={() => onDelete(item)}>
                       Delete
-                    </UI.Button>
-                  </UI.DialogFooter>
+                    </Button>
+                  </DialogFooter>
                 </>
               )}
-            </UI.DialogContent>
+            </DialogContent>
           )
         }}
-      </UI.Dialog>
+      </Dialog>
     </>
   )
 }

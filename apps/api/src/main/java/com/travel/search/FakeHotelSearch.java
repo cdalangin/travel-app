@@ -2,6 +2,7 @@ package com.travel.search;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
@@ -33,11 +34,12 @@ public class FakeHotelSearch implements HotelSearch {
             .filter(h -> h.city().equalsIgnoreCase(city) && h.countryCode().equalsIgnoreCase(countryCode))
             .map(h -> new HotelOffer(h.name(), h.city(), h.countryCode(), h.stars(), h.rating(),
                 h.latitude(), h.longitude(), checkIn, checkOut, rooms,
-                h.pricePerNight().multiply(roomNights), h.currency()))
+                h.pricePerNight().multiply(roomNights), h.currency(), h.checkInTime()))
             .sorted(Comparator.comparing(HotelOffer::totalPrice))
             .toList();
     }
 
     private record Hotel(String name, String city, String countryCode, int stars, double rating,
-        BigDecimal pricePerNight, String currency, double latitude, double longitude) {}
+        BigDecimal pricePerNight, String currency, double latitude, double longitude,
+        LocalTime checkInTime) {}
 }

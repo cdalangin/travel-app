@@ -2,6 +2,7 @@ package com.travel.search;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -24,6 +25,8 @@ import com.travel.exception.InvalidInputException;
 @Component
 @ConditionalOnProperty(name = "travel.search.hotels", havingValue = "liteapi")
 public class LiteApiHotelSearch implements HotelSearch {
+    private static final LocalTime DEFAULT_CHECK_IN = LocalTime.of(15, 0);
+
     private final RestClient client;
 
     @Autowired
@@ -92,7 +95,7 @@ public class LiteApiHotelSearch implements HotelSearch {
             .min(Comparator.comparing(Money::amount))
             .map(price -> new HotelOffer(hotel.name(), city, countryCode, (int) Math.round(hotel.stars()),
                 hotel.rating(), hotel.latitude(), hotel.longitude(), checkIn, checkOut, rooms,
-                price.amount(), price.currency()))
+                price.amount(), price.currency(), DEFAULT_CHECK_IN))
             .orElse(null);
     }
 

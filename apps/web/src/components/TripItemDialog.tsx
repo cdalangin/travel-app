@@ -1,23 +1,17 @@
 import { useState } from "react";
-import { useMutation } from "@apollo/client/react";
 import { Dialog as ReactDialog } from "@base-ui/react/dialog";
 import { format } from "date-fns";
 
-import * as UI from "@/components/ui";
-import { graphql } from "../gql";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, Field, FieldGroup } from "@/components/ui";
+import { useCreateTripItem } from "@/lib/tripItemActions";
 import type { CreateTripItemInput, TripFieldsFragment } from "../gql/graphql";
-import "../lib/tripFragments";
-import { toItemDetails, validateTripItem, type TripItemErrors, type TripItemValues } from "../lib/tripItemForm";
+import { toItemDetails, validateTripItem, type TripItemErrors, type TripItemValues } from "@/lib/tripItemForm";
 import TripItemFields from "./TripItemFields";
-
-const CREATE_TRIP_ITEM = graphql(`
-  mutation CreateTripItem($input: CreateTripItemInput!) {
-    createTripItem(input: $input) { ...TripItemFields }
-  }
-`)
+import ErrorAlert from "./ErrorAlert"
 
 const initialValues: TripItemValues = {
-  title: "", category: null, date: undefined, unscheduled: false, time: "", description: ""
+  title: "", category: null, date: undefined, unscheduled: false, time: "", description: "",
+  endTime: "", endsAfter: 0, cost: ""
 }
 
 const toInput = (v: TripItemValues, trip: TripFieldsFragment, payload: string | undefined): CreateTripItemInput | null => {
@@ -34,10 +28,7 @@ const TripItemDialog = ({ handle, trip }: TripItemDialogProps) => {
   const [triggerId, setTriggerId] = useState<string | null>(null);
   const [values, setValues] = useState<TripItemValues>(initialValues)
   const [errors, setErrors] = useState<TripItemErrors>({})
-  const [createTripItem, { loading, error, reset: resetMutation }] = useMutation(CREATE_TRIP_ITEM, {
-    refetchQueries: ["Trip"],
-    awaitRefetchQueries: true,
-  })
+  const [createTripItem, { loading, error, reset: resetMutation }] = useCreateTripItem()
 
   const set = <K extends keyof TripItemValues>(k: K, v: TripItemValues[K]) => {
     setValues(prev => ({ ...prev, [k]: v }))
@@ -81,15 +72,15 @@ const TripItemDialog = ({ handle, trip }: TripItemDialogProps) => {
   }
 
   return (
-    <UI.Dialog open={open} onOpenChange={handleOpenChange} triggerId={triggerId} handle={handle}>
+    <Dialog open={open} onOpenChange={handleOpenChange} triggerId={triggerId} handle={handle}>
       {({ payload }) => {
         return (
-          <UI.DialogContent>
-            <UI.DialogHeader>
-              <UI.DialogTitle>New Trip Item {payload ? `for ${payload}` : ""}</UI.DialogTitle>
-            </UI.DialogHeader>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>New Trip Item {payload ? `for ${payload}` : ""}</DialogTitle>
+            </DialogHeader>
             <form onSubmit={(e) => onSubmit(e, payload as string | undefined)}>
-              <UI.FieldGroup>
+              <FieldGroup>
                 <TripItemFields
                   values={values}
                   errors={errors}
@@ -98,22 +89,22 @@ const TripItemDialog = ({ handle, trip }: TripItemDialogProps) => {
                   showDate={payload === undefined}
                 />
 
-                {error && <UI.FieldError>{error.message}</UI.FieldError>}
+                {error && <ErrorAlert message={error.message} />}
 
-                <UI.Field orientation="horizontal">
-                  <UI.Button type="button" variant="outline" onClick={resetForm}>
+                <Field orientation="horizontal">
+                  <Button type="button" variant="outline" onClick={resetForm}>
                     Reset
-                  </UI.Button>
-                  <UI.Button type="submit" disabled={loading}>
+                  </Button>
+                  <Button type="submit" disabled={loading}>
                     {loading ? "Saving..." : "Submit"}
-                  </UI.Button>
-                </UI.Field>
-              </UI.FieldGroup>
+                  </Button>
+                </Field>
+              </FieldGroup>
             </form>
-          </UI.DialogContent>
+          </DialogContent>
         );
       }}
-    </UI.Dialog>
+    </Dialog>
   );
 };
 

@@ -63,7 +63,8 @@ class TripUpdateDeleteTest {
             new CreateTripInput("Test", TripType.SOLO, "2026-05-01", "2026-05-05", 100.0,
                 TestCities.destinations("2026-05-01", "2026-05-05"))).getId();
         itemId = tripService.createTripItem(OWNER, new CreateTripItemInput(
-            tripId, "a", CategoryType.FOOD, null, null, "2026-05-03")).getId();
+            tripId, "a", CategoryType.FOOD, null, null, "2026-05-03",
+            null, null, null, null)).getId();
     }
 
     private Trip reload() {

@@ -1,7 +1,9 @@
 package com.travel.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.travel.exception.InvalidInputException;
+import com.travel.model.CategoryType;
 import com.travel.model.CreateTripInput;
 import com.travel.model.CreateTripItemInput;
 import com.travel.model.DestinationInput;
@@ -37,6 +40,10 @@ public class TripService {
     private static final int TITLE_MAX_LENGTH = 255;
     private static final int DESCRIPTION_MAX_LENGTH = 2000;
     private static final int MAX_DESTINATIONS = 10;
+    private static final int SOURCE_KEY_MAX_LENGTH = 255;
+    private static final int TRANSPORT_MARGIN_DAYS = 2;
+    private static final int MAX_END_DAY_OFFSET = 3;
+    private static final double MAX_COST = 9_999_999_999.0;
 
     private final TripRepo tripRepo;
     private final TripItemRepo tripItemRepo;
@@ -79,8 +86,8 @@ public class TripService {
         TripDetails d = validate(in);
 
         boolean strandsItems = trip.getItems().stream()
-            .map(t -> t.getDayDate())
-            .anyMatch(day -> day != null && (day.isBefore(d.startDate()) || day.isAfter(d.endDate())));
+            .anyMatch(item -> item.getDayDate() != null
+                && !isAllowedDay(item.getDayDate(), item.getCategory(), d.startDate(), d.endDate()));
         if (strandsItems)
             throw new InvalidInputException("some itinerary items fall outside these dates");
 
@@ -157,21 +164,28 @@ public class TripService {
     @Transactional
     public TripItem createTripItem(String ownerId, CreateTripItemInput in) {
         Trip trip = requireOwnedTrip(in.tripId(), ownerId);
-        ItemDetails d = validateItem(trip, in.title(), in.description(), in.startTime(), in.dayDate());
+        ItemDetails d = validateItem(trip, in.category(), in.title(), in.description(), in.startTime(),
+            in.dayDate(), in.endTime(), in.endDate(), in.cost());
+        String sourceKey = validateSourceKey(trip, in.sourceKey());
+        rejectOverlap(trip, null, in.category(), d);
 
         return tripItemRepo.save(new TripItem(trip, d.title(), in.category(), d.startTime(),
-            d.description(), d.dayDate(), nextPosition(trip, d.dayDate())));
+            d.description(), d.dayDate(), nextPosition(trip, d.dayDate()), d.endTime(), d.endDate(),
+            d.cost(), sourceKey));
     }
 
     @Transactional
     public TripItem updateTripItem(String ownerId, UUID id, UpdateTripItemInput in) {
         TripItem item = requireOwnedItem(id, ownerId);
         Trip trip = item.getTrip();
-        ItemDetails d = validateItem(trip, in.title(), in.description(), in.startTime(), in.dayDate());
+        ItemDetails d = validateItem(trip, in.category(), in.title(), in.description(), in.startTime(),
+            in.dayDate(), in.endTime(), in.endDate(), in.cost());
+        rejectOverlap(trip, item.getId(), in.category(), d);
 
         int position = Objects.equals(item.getDayDate(), d.dayDate())
             ? item.getPosition() : nextPosition(trip, d.dayDate());
-        item.update(d.title(), in.category(), d.startTime(), d.description(), d.dayDate(), position);
+        item.update(d.title(), in.category(), d.startTime(), d.description(), d.dayDate(), position,
+            d.endTime(), d.endDate(), d.cost());
         return item;
     }
 
@@ -185,8 +199,9 @@ public class TripService {
             .orElseThrow(() -> new InvalidInputException("Trip item not found"));
     }
 
-    private static ItemDetails validateItem(Trip trip, String rawTitle, String rawDescription,
-            String rawStartTime, String rawDayDate) {
+    private static ItemDetails validateItem(Trip trip, CategoryType category, String rawTitle,
+            String rawDescription, String rawStartTime, String rawDayDate, String rawEndTime,
+            String rawEndDate, Double rawCost) {
         String title = rawTitle.trim();
         if (title.isEmpty())
             throw new InvalidInputException("title is required");
@@ -199,15 +214,83 @@ public class TripService {
             throw new InvalidInputException(
                 "description can't be longer than " + DESCRIPTION_MAX_LENGTH + " characters");
 
-        LocalTime startTime = parseTime(rawStartTime);
+        LocalTime startTime = parseTime(rawStartTime, "startTime");
         LocalDate dayDate = rawDayDate == null ? null : parseDate(rawDayDate, "dayDate");
-        if (dayDate != null && (dayDate.isBefore(trip.getStartDate()) || dayDate.isAfter(trip.getEndDate())))
+        if (dayDate != null && !isAllowedDay(dayDate, category, trip.getStartDate(), trip.getEndDate()))
             throw new InvalidInputException("dayDate must be within the trip");
 
-        return new ItemDetails(title, description, startTime, dayDate);
+        LocalTime endTime = parseTime(rawEndTime, "endTime");
+        LocalDate endDate = rawEndDate == null ? null : parseDate(rawEndDate, "endDate");
+        if (endTime != null && startTime == null)
+            throw new InvalidInputException("endTime needs a startTime");
+        if (endDate != null && (endTime == null || dayDate == null))
+            throw new InvalidInputException("endDate needs a dayDate and an endTime");
+        if (endDate != null && (endDate.isBefore(dayDate) || endDate.isAfter(dayDate.plusDays(MAX_END_DAY_OFFSET))))
+            throw new InvalidInputException(
+                "endDate must be at most " + MAX_END_DAY_OFFSET + " days after dayDate");
+        if (endDate != null && endDate.equals(dayDate))
+            endDate = null;
+        if (category != CategoryType.TRANSPORT && endTime != null && endDate == null && !endTime.isAfter(startTime))
+            throw new InvalidInputException("endTime must be after startTime");
+
+        if (rawCost != null && !(rawCost >= 0 && rawCost <= MAX_COST))
+            throw new InvalidInputException("cost must be between 0 and 9999999999");
+        BigDecimal cost = rawCost == null ? null : BigDecimal.valueOf(rawCost).setScale(2, RoundingMode.HALF_UP);
+
+        return new ItemDetails(title, description, startTime, dayDate, endTime, endDate, cost);
     }
 
-    private record ItemDetails(String title, String description, LocalTime startTime, LocalDate dayDate) {}
+    private static boolean isAllowedDay(LocalDate day, CategoryType category, LocalDate start, LocalDate end) {
+        int margin = category == CategoryType.TRANSPORT ? TRANSPORT_MARGIN_DAYS : 0;
+        return !day.isBefore(start.minusDays(margin)) && !day.isAfter(end.plusDays(margin));
+    }
+
+    private static String validateSourceKey(Trip trip, String sourceKey) {
+        if (sourceKey == null || sourceKey.isBlank())
+            return null;
+        if (sourceKey.length() > SOURCE_KEY_MAX_LENGTH)
+            throw new InvalidInputException(
+                "sourceKey can't be longer than " + SOURCE_KEY_MAX_LENGTH + " characters");
+        if (trip.getItems().stream().anyMatch(item -> sourceKey.equals(item.getSourceKey())))
+            throw new InvalidInputException("this result is already on the trip");
+        return sourceKey;
+    }
+
+    private static void rejectOverlap(Trip trip, UUID itemId, CategoryType category, ItemDetails d) {
+        if (category == CategoryType.LODGING || d.dayDate() == null || d.startTime() == null)
+            return;
+        Span candidate = Span.of(d.dayDate(), d.startTime(), d.endDate(), d.endTime());
+
+        for (TripItem other : trip.getItems()) {
+            if (other.getId().equals(itemId) || other.getCategory() == CategoryType.LODGING
+                    || other.getDayDate() == null || other.getStartTime() == null)
+                continue;
+            Span existing = Span.of(other.getDayDate(), other.getStartTime(), other.getEndDate(), other.getEndTime());
+            boolean clashes = other.getCategory() == CategoryType.TRANSPORT && existing.covers(candidate)
+                || category == CategoryType.TRANSPORT && candidate.covers(existing);
+            if (clashes)
+                throw new InvalidInputException("this overlaps with " + other.getTitle());
+        }
+    }
+
+    private record Span(LocalDateTime start, LocalDateTime end) {
+        static Span of(LocalDate day, LocalTime startTime, LocalDate endDate, LocalTime endTime) {
+            LocalDateTime start = day.atTime(startTime);
+            LocalDateTime end = endTime == null ? start : (endDate == null ? day : endDate).atTime(endTime);
+            return new Span(start, end);
+        }
+
+        boolean covers(Span other) {
+            if (!end.isAfter(start))
+                return false;
+            boolean startsInside = !other.start.isBefore(start) && other.start.isBefore(end);
+            boolean runsInto = other.start.isBefore(start) && other.end.isAfter(start);
+            return startsInside || runsInto;
+        }
+    }
+
+    private record ItemDetails(String title, String description, LocalTime startTime, LocalDate dayDate,
+        LocalTime endTime, LocalDate endDate, BigDecimal cost) {}
 
     private int nextPosition(Trip trip, LocalDate dayDate) {
         return trip.getItems().stream()
@@ -225,13 +308,13 @@ public class TripService {
         }
     }
 
-    private static LocalTime parseTime(String value) {
+    private static LocalTime parseTime(String value, String field) {
         if (value == null || value.isBlank())
             return null;
         try {
             return LocalTime.parse(value);
         } catch (DateTimeParseException e) {
-            throw new InvalidInputException("startTime must be a time in HH:mm or HH:mm:ss format");
+            throw new InvalidInputException(field + " must be a time in HH:mm or HH:mm:ss format");
         }
     }
 }
