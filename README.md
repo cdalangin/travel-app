@@ -43,9 +43,39 @@ pnpm codegen # If schema/schema.graphqls changes
 - UI built with Tailwind CSS and shadcn components on Base UI
 - Drag and drop uses `@dnd-kit/core`
 
+## Milestone 2
+### Destinations
+- Trips have one or more cities, each with its own arrival and departure dates
+- City search with real locations (needs `GEOAPIFY_API_KEY` in `.env`)
+
+### Flights and Accommodation
+- Search flights and accommodation from the trip page, currently using mock data
+- Add a result to the itinerary: flights as Transport on the departure day, accommodation as Lodging on the check-in day
+- Flights can be searched and added up to 2 days before or after the trip
+
+### Trip Items
+- Optional end time and cost on each item
+- Timed plans can't overlap a flight or other transport, except lodging
+- Transport ending on a later day shows a placeholder card on its end date
+- Transport items can't be dragged, and travel days outside the trip are outlined
+
+### Expenses
+- Total cost at the top of each column
+- Trip page shows the amount spent against the budget, in USD
+
+### API
+- GraphQL queries: `citySearch`, `flightSearch`, `hotelSearch`
+- Duffel (flights) and LiteAPI (accommodation) clients are set up but off by default
+
+### Database
+- New Flyway migrations adding the `trip_destinations` table and end time and cost on `trip_items`
+
+### Frontend
+- Errors show as floating alerts that can be closed
+
 ## Upcoming
 - Proper styling
-- Capability to search flights/accomodations within the timeframe
+- Live flight and accommodation data
 - Expense tracker in each trip
 - Daily Journal for each trip
 - Packing list in each trip
