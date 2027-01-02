@@ -8,6 +8,7 @@ import TripDialog from '@/components/TripDialog'
 import AllTrips from '@/components/AllTrips'
 import UpcomingTrips from '@/components/UpcomingTrips';
 import '../lib/tripFragments'
+import ErrorAlert from "@/components/ErrorAlert";
 
 const MY_TRIPS_QUERY = graphql(`
   query MyTrips {
@@ -26,7 +27,7 @@ export default function Home() {
   const { data, loading, error } = useQuery(MY_TRIPS_QUERY)
 
   if (loading) return <p>Loading…</p>
-  if (error) return <p>Error: {error.message}</p>
+  if (error) return <ErrorAlert message={error.message} />
   return (
     <section>
       <UpcomingTrips trips={getUpcomingTrips(data?.myTrips ?? [])} />

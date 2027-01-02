@@ -23,6 +23,7 @@ test('new trip form reports missing fields without saving', async ({ page, api }
   await expect(page.getByText('Pick a trip type')).toBeVisible()
   await expect(page.getByText('Start date is required')).toBeVisible()
   await expect(page.getByText('End date is required')).toBeVisible()
+  await expect(page.getByText('Choose a city from the list')).toBeVisible()
   expect(api.callsTo('CreateTrip')).toHaveLength(0)
 })
 
@@ -41,6 +42,8 @@ test('creates a trip and shows it in the list', async ({ page, api }) => {
   await page.locator('[data-day="4/12/2026"]').click()
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-day]')).toHaveCount(0)
+  await dialog.getByLabel('City 1').fill('Tok')
+  await page.getByRole('option', { name: 'Tokyo, Japan' }).click()
   await dialog.getByLabel('Budget').fill('900')
   await dialog.getByRole('button', { name: 'Submit' }).click()
 
@@ -48,5 +51,6 @@ test('creates a trip and shows it in the list', async ({ page, api }) => {
   await expect(page.getByRole('link', { name: /Lisbon Weekend/ }).first()).toBeVisible()
   expect(api.callsTo('CreateTrip')[0].variables.input).toEqual({
     title: 'Lisbon Weekend', type: 'SOLO', startDate: '2026-04-10', endDate: '2026-04-12', budget: 900,
+    destinations: [{ placeId: 'tokyo', arrivalDate: '2026-04-10', departureDate: '2026-04-12' }],
   })
 })

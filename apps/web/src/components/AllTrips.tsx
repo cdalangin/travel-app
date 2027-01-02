@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { MyTripsQuery } from '../gql/graphql'
+import { formatRoute } from '../lib/destinations'
 import { Card, CardAction, CardTitle, CardDescription, CardHeader } from "@/components/ui"
 
 const AllTrips = ({ trips }: Props) => {
@@ -11,8 +12,8 @@ const AllTrips = ({ trips }: Props) => {
             ) : (
                 <div className="flex flex-row flex-wrap px-6 items-center justify-center gap-6">
                     {trips.map((trip) => (
-                        <Link to={`/trips/${trip.id}`}>
-                            <Card key={trip.id} size="sm" className="relative w-80 max-w-full pt-0">
+                        <Link key={trip.id} to={`/trips/${trip.id}`}>
+                            <Card size="sm" className="relative w-80 max-w-full pt-0">
                                 <div className="absolute inset-0 z-30 aspect-video bg-black/35" />
                                 <img
                                     src="https://avatar.vercel.sh/shadcn1"
@@ -24,6 +25,7 @@ const AllTrips = ({ trips }: Props) => {
                                     </CardAction>
                                     <CardTitle>{trip.title}</CardTitle>
                                     <CardDescription>
+                                        <div>{formatRoute(trip.destinations)}</div>
                                         {trip.startDate} - {trip.endDate}
                                     </CardDescription>
                                 </CardHeader>

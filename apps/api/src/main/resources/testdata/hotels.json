@@ -1,0 +1,22 @@
+[
+  {"name": "Sample Shinjuku Inn", "city": "Tokyo", "countryCode": "JP", "stars": 3, "rating": 8.1, "pricePerNight": 140, "currency": "USD", "checkInTime": "15:00", "latitude": 35.6842, "longitude": 139.6543},
+  {"name": "Test Garden Hotel Ueno", "city": "Tokyo", "countryCode": "JP", "stars": 4, "rating": 8.7, "pricePerNight": 235, "currency": "USD", "checkInTime": "14:00", "latitude": 35.6702, "longitude": 139.6593},
+  {"name": "Mock Capsule Stay", "city": "Tokyo", "countryCode": "JP", "stars": 2, "rating": 7.6, "pricePerNight": 65, "currency": "USD", "checkInTime": "16:00", "latitude": 35.6872, "longitude": 139.6433},
+  {"name": "Example Bay Tower", "city": "Tokyo", "countryCode": "JP", "stars": 5, "rating": 9.3, "pricePerNight": 480, "currency": "USD", "checkInTime": "15:00", "latitude": 35.6672, "longitude": 139.6403},
+  {"name": "Sample Marais Rooms", "city": "Paris", "countryCode": "FR", "stars": 3, "rating": 8.1, "pricePerNight": 140, "currency": "USD", "checkInTime": "15:00", "latitude": 48.8646, "longitude": 2.3562},
+  {"name": "Test Rive Gauche Hotel", "city": "Paris", "countryCode": "FR", "stars": 4, "rating": 8.7, "pricePerNight": 235, "currency": "USD", "checkInTime": "14:00", "latitude": 48.8506, "longitude": 2.3612},
+  {"name": "Mock Montmartre Hostel", "city": "Paris", "countryCode": "FR", "stars": 2, "rating": 7.6, "pricePerNight": 65, "currency": "USD", "checkInTime": "16:00", "latitude": 48.8676, "longitude": 2.3452},
+  {"name": "Example Grand Suites", "city": "Paris", "countryCode": "FR", "stars": 5, "rating": 9.3, "pricePerNight": 480, "currency": "USD", "checkInTime": "15:00", "latitude": 48.8476, "longitude": 2.3422},
+  {"name": "Sample Mitte Lodge", "city": "Berlin", "countryCode": "DE", "stars": 3, "rating": 8.1, "pricePerNight": 140, "currency": "USD", "checkInTime": "15:00", "latitude": 52.528, "longitude": 13.409},
+  {"name": "Test Kreuzberg Hotel", "city": "Berlin", "countryCode": "DE", "stars": 4, "rating": 8.7, "pricePerNight": 235, "currency": "USD", "checkInTime": "14:00", "latitude": 52.514, "longitude": 13.414},
+  {"name": "Mock Backpackers Berlin", "city": "Berlin", "countryCode": "DE", "stars": 2, "rating": 7.6, "pricePerNight": 65, "currency": "USD", "checkInTime": "16:00", "latitude": 52.531, "longitude": 13.398},
+  {"name": "Example Spree Palace", "city": "Berlin", "countryCode": "DE", "stars": 5, "rating": 9.3, "pricePerNight": 480, "currency": "USD", "checkInTime": "15:00", "latitude": 52.511, "longitude": 13.395},
+  {"name": "Sample Harbour Guesthouse", "city": "Reykjavik", "countryCode": "IS", "stars": 3, "rating": 8.1, "pricePerNight": 140, "currency": "USD", "checkInTime": "15:00", "latitude": 64.1546, "longitude": -21.9386},
+  {"name": "Test Northern Lights Hotel", "city": "Reykjavik", "countryCode": "IS", "stars": 4, "rating": 8.7, "pricePerNight": 235, "currency": "USD", "checkInTime": "14:00", "latitude": 64.1406, "longitude": -21.9336},
+  {"name": "Mock Hostel Laugavegur", "city": "Reykjavik", "countryCode": "IS", "stars": 2, "rating": 7.6, "pricePerNight": 65, "currency": "USD", "checkInTime": "16:00", "latitude": 64.1576, "longitude": -21.9496},
+  {"name": "Example Fjord Resort", "city": "Reykjavik", "countryCode": "IS", "stars": 5, "rating": 9.3, "pricePerNight": 480, "currency": "USD", "checkInTime": "15:00", "latitude": 64.1376, "longitude": -21.9526},
+  {"name": "Sample Beach Cottages", "city": "Maui", "countryCode": "US", "stars": 3, "rating": 8.1, "pricePerNight": 140, "currency": "USD", "checkInTime": "15:00", "latitude": 20.8064, "longitude": -156.3279},
+  {"name": "Test Lagoon Resort", "city": "Maui", "countryCode": "US", "stars": 4, "rating": 8.7, "pricePerNight": 235, "currency": "USD", "checkInTime": "14:00", "latitude": 20.7924, "longitude": -156.3229},
+  {"name": "Mock Surf Lodge", "city": "Maui", "countryCode": "US", "stars": 2, "rating": 7.6, "pricePerNight": 65, "currency": "USD", "checkInTime": "16:00", "latitude": 20.8094, "longitude": -156.3389},
+  {"name": "Example Ocean Villas", "city": "Maui", "countryCode": "US", "stars": 5, "rating": 9.3, "pricePerNight": 480, "currency": "USD", "checkInTime": "15:00", "latitude": 20.7894, "longitude": -156.3419}
+]

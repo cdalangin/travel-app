@@ -2,6 +2,9 @@ type Query {
   user: User!
   myTrips: [Trip!]!
   trip(id: ID!): Trip
+  citySearch(query: String!): [City!]!
+  flightSearch(origin: String!, destination: String!, date: String!, travelers: Int!): [FlightOffer!]!
+  hotelSearch(tripId: ID!, destinationId: ID!, guests: Int!): [HotelOffer!]!
 }
 
 type User {
@@ -23,6 +26,13 @@ input CreateTripInput {
   startDate: String!   # yyyy-MM-dd
   endDate: String!
   budget: Float
+  destinations: [DestinationInput!]!
+}
+
+input DestinationInput {
+  placeId: String!
+  arrivalDate: String!
+  departureDate: String!
 }
 
 input CreateTripItemInput {
@@ -32,6 +42,10 @@ input CreateTripItemInput {
   startTime: String     # HH:mm or HH:mm:ss
   description: String
   dayDate: String       # yyyy-MM-dd, null = unscheduled
+  endTime: String
+  endDate: String       # yyyy-MM-dd, null = same day as dayDate
+  cost: Float
+  sourceKey: String     # identifies the search result an item was added from
 }
 
 input UpdateTripItemInput {
@@ -40,6 +54,9 @@ input UpdateTripItemInput {
   startTime: String
   description: String
   dayDate: String
+  endTime: String
+  endDate: String
+  cost: Float
 }
 
 enum TripType {
@@ -68,6 +85,57 @@ type Trip {
   endDate: String!
   budget: Float
   items: [TripItem!]!
+  destinations: [Destination!]!
+}
+
+type Destination {
+  id: ID!
+  placeId: String!
+  city: String!
+  country: String!
+  countryCode: String!
+  latitude: Float!
+  longitude: Float!
+  arrivalDate: String!
+  departureDate: String!
+}
+
+type City {
+  placeId: String!
+  city: String!
+  country: String!
+  countryCode: String!
+  latitude: Float!
+  longitude: Float!
+}
+
+type FlightOffer {
+  airline: String!
+  flightNumber: String!
+  origin: String!
+  destination: String!
+  departure: String!
+  arrival: String!
+  durationMinutes: Int!
+  stops: Int!
+  totalPrice: Float!
+  currency: String!
+}
+
+type HotelOffer {
+  name: String!
+  city: String!
+  countryCode: String!
+  stars: Int!
+  rating: Float!
+  latitude: Float!
+  longitude: Float!
+  checkIn: String!
+  checkOut: String!
+  rooms: Int!
+  checkInTime: String!
+  totalPrice: Float!
+  currency: String!
 }
 
 type TripItem {
@@ -78,4 +146,8 @@ type TripItem {
   description: String
   dayDate: String
   position: Int!
+  endTime: String
+  endDate: String
+  cost: Float
+  sourceKey: String
 }

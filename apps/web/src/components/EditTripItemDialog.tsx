@@ -2,11 +2,13 @@ import { useState } from "react";
 import { Dialog as ReactDialog } from "@base-ui/react/dialog";
 import { format, parseISO } from "date-fns";
 
-import * as UI from "@/components/ui";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, Field, FieldGroup } from "@/components/ui";
 import type { TripFieldsFragment, TripItemFieldsFragment } from "../gql/graphql";
 import { useUpdateTripItem } from "../lib/tripItemActions";
-import { toItemDetails, validateTripItem, type TripItemErrors, type TripItemValues } from "../lib/tripItemForm";
+import { toItemDetails, validateTripItem, type TripItemErrors, type TripItemValues } from "@/lib/tripItemForm";
 import TripItemFields from "./TripItemFields";
+import { endDayOffset } from "@/lib/tripItems";
+import ErrorAlert from "./ErrorAlert"
 
 const fromItem = (item: TripItemFieldsFragment): TripItemValues => ({
   title: item.title,
@@ -15,6 +17,9 @@ const fromItem = (item: TripItemFieldsFragment): TripItemValues => ({
   unscheduled: !item.dayDate,
   time: item.startTime ?? "",
   description: item.description ?? "",
+  endTime: item.endTime ?? "",
+  endsAfter: endDayOffset(item),
+  cost: item.cost?.toString() ?? "",
 })
 
 const EditForm = ({ item, trip, onSaved }: EditFormProps) => {
@@ -56,38 +61,38 @@ const EditForm = ({ item, trip, onSaved }: EditFormProps) => {
 
   return (
     <form onSubmit={onSubmit}>
-      <UI.FieldGroup>
+      <FieldGroup>
         <TripItemFields values={values} errors={errors} set={set} trip={trip} showDate allowUnscheduled />
 
-        {error && <UI.FieldError>{error.message}</UI.FieldError>}
+        {error && <ErrorAlert message={error.message} />}
 
-        <UI.Field orientation="horizontal">
-          <UI.Button type="button" variant="outline" onClick={resetForm}>
+        <Field orientation="horizontal">
+          <Button type="button" variant="outline" onClick={resetForm}>
             Reset
-          </UI.Button>
-          <UI.Button type="submit" disabled={loading}>
+          </Button>
+          <Button type="submit" disabled={loading}>
             {loading ? "Saving..." : "Save"}
-          </UI.Button>
-        </UI.Field>
-      </UI.FieldGroup>
+          </Button>
+        </Field>
+      </FieldGroup>
     </form>
   )
 }
 
 const EditTripItemDialog = ({ handle, trip }: EditTripItemDialogProps) => (
-  <UI.Dialog handle={handle}>
+  <Dialog handle={handle}>
     {({ payload }) => {
       const item = payload as TripItemFieldsFragment | undefined
       return (
-        <UI.DialogContent>
-          <UI.DialogHeader>
-            <UI.DialogTitle>Edit Trip Item</UI.DialogTitle>
-          </UI.DialogHeader>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Trip Item</DialogTitle>
+          </DialogHeader>
           {item && <EditForm key={item.id} item={item} trip={trip} onSaved={() => handle.close()} />}
-        </UI.DialogContent>
+        </DialogContent>
       )
     }}
-  </UI.Dialog>
+  </Dialog>
 )
 
 interface EditFormProps {

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -46,6 +47,11 @@ public class Trip {
     @OrderBy("dayDate, startTime, position")
     private List<TripItem> items = new ArrayList<>();
 
+    @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position")
+    @BatchSize(size = 50)
+    private List<TripDestination> destinations = new ArrayList<>();
+
     public Trip(String ownerId, String title, TripType type,
             LocalDate startDate, LocalDate endDate, BigDecimal budget) {
         this.ownerId = ownerId; 
@@ -54,6 +60,11 @@ public class Trip {
         this.startDate = startDate; 
         this.endDate = endDate; 
         this.budget = budget;
+    }
+
+    public void replaceDestinations(List<TripDestination> replacements) {
+        destinations.clear();
+        destinations.addAll(replacements);
     }
 
     public void update(String title, TripType type,

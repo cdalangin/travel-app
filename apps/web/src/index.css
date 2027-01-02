@@ -128,3 +128,25 @@
     @apply font-sans;
     }
 }
+
+@layer base {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-foreground/25;
+  }
+  [data-slot="dialog-content"]::-webkit-scrollbar-track {
+    margin-block: 1.5rem;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+    }
+  }
+}

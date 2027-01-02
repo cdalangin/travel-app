@@ -1,5 +1,6 @@
 package com.travel.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
@@ -38,6 +39,14 @@ public class TripItem {
 
     private int position;
 
+    private LocalTime endTime;
+
+    private LocalDate endDate;
+
+    private BigDecimal cost;
+
+    private String sourceKey;
+
     @CreationTimestamp
     private OffsetDateTime createdAt;
 
@@ -45,7 +54,8 @@ public class TripItem {
     private OffsetDateTime updatedAt;
 
     public TripItem(Trip trip, String title, CategoryType category, LocalTime startTime,
-            String description, LocalDate dayDate, int position) {
+            String description, LocalDate dayDate, int position, LocalTime endTime, LocalDate endDate,
+            BigDecimal cost, String sourceKey) {
         this.trip = trip;
         this.title = title;
         this.category = category;
@@ -53,15 +63,23 @@ public class TripItem {
         this.description = description;
         this.dayDate = dayDate;
         this.position = position;
+        this.endTime = endTime;
+        this.endDate = endDate;
+        this.cost = cost;
+        this.sourceKey = sourceKey;
     }
 
     public void update(String title, CategoryType category, LocalTime startTime,
-            String description, LocalDate dayDate, int position) {
+            String description, LocalDate dayDate, int position, LocalTime endTime, LocalDate endDate,
+            BigDecimal cost) {
         this.title = title;
         this.category = category;
         this.startTime = startTime;
         this.description = description;
         this.dayDate = dayDate;
         this.position = position;
+        this.endTime = endTime;
+        this.endDate = endDate;
+        this.cost = cost;
     }
 }
